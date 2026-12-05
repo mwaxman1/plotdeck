@@ -1,0 +1,270 @@
+{
+ "count": 12,
+ "units": null,
+ "stations": [
+  {
+   "state": "NC",
+   "tidepredoffsets": {
+    "self": "https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/8652226/tidepredoffsets.json"
+   },
+   "type": "S",
+   "timemeridian": 0,
+   "reference_id": "8651370",
+   "timezonecorr": -5,
+   "id": "8652226",
+   "name": "Jennettes Pier, Nags Head (ocean)",
+   "lat": 35.91,
+   "lng": -75.59169444444444,
+   "affiliations": "",
+   "portscode": "",
+   "products": null,
+   "disclaimers": null,
+   "notices": null,
+   "self": null,
+   "expand": null,
+   "tideType": ""
+  },
+  {
+   "state": "NC",
+   "tidepredoffsets": {
+    "self": "https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/8652247/tidepredoffsets.json"
+   },
+   "type": "R",
+   "timemeridian": -75,
+   "reference_id": "",
+   "timezonecorr": -5,
+   "id": "8652247",
+   "name": "Manns Harbor, Croatan Sound",
+   "lat": 35.9033,
+   "lng": -75.77,
+   "affiliations": "",
+   "portscode": "",
+   "products": null,
+   "disclaimers": null,
+   "notices": null,
+   "self": null,
+   "expand": null,
+   "tideType": ""
+  },
+  {
+   "state": "NC",
+   "tidepredoffsets": {
+    "self": "https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/8652437/tidepredoffsets.json"
+   },
+   "type": "R",
+   "timemeridian": -75,
+   "reference_id": "",
+   "timezonecorr": -5,
+   "id": "8652437",
+   "name": "Oyster Creek, Croatan Sound",
+   "lat": 35.845,
+   "lng": -75.655,
+   "affiliations": "",
+   "portscode": "",
+   "products": null,
+   "disclaimers": null,
+   "notices": null,
+   "self": null,
+   "expand": null,
+   "tideType": ""
+  },
+  {
+   "state": "NC",
+   "tidepredoffsets": {
+    "self": "https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/8652547/tidepredoffsets.json"
+   },
+   "type": "R",
+   "timemeridian": -75,
+   "reference_id": "",
+   "timezonecorr": -5,
+   "id": "8652547",
+   "name": "Roanoke Marshes Light, Croatan Sound",
+   "lat": 35.8117,
+   "lng": -75.7,
+   "affiliations": "",
+   "portscode": "",
+   "products": null,
+   "disclaimers": null,
+   "notices": null,
+   "self": null,
+   "expand": null,
+   "tideType": ""
+  },
+  {
+   "state": "NC",
+   "tidepredoffsets": {
+    "self": "https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/8652587/tidepredoffsets.json"
+   },
+   "type": "R",
+   "timemeridian": 0,
+   "reference_id": "",
+   "timezonecorr": -5,
+   "id": "8652587",
+   "name": "OREGON INLET MARINA",
+   "lat": 35.79569444444444,
+   "lng": -75.54819444444445,
+   "affiliations": "",
+   "portscode": "",
+   "products": null,
+   "disclaimers": null,
+   "notices": null,
+   "self": null,
+   "expand": null,
+   "tideType": ""
+  },
+  {
+   "state": "NC",
+   "tidepredoffsets": {
+    "self": "https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/8652591/tidepredoffsets.json"
+   },
+   "type": "S",
+   "timemeridian": -75,
+   "reference_id": "8652587",
+   "timezonecorr": -5,
+   "id": "8652591",
+   "name": "Roanoke Sound Channel",
+   "lat": 35.7983,
+   "lng": -75.5833,
+   "affiliations": "",
+   "portscode": "",
+   "products": null,
+   "disclaimers": null,
+   "notices": null,
+   "self": null,
+   "expand": null,
+   "tideType": ""
+  },
+  {
+   "state": "NC",
+   "tidepredoffsets": {
+    "self": "https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/8652648/tidepredoffsets.json"
+   },
+   "type": "R",
+   "timemeridian": -75,
+   "reference_id": "",
+   "timezonecorr": -5,
+   "id": "8652648",
+   "name": "Old House Channel",
+   "lat": 35.77669906616211,
+   "lng": -75.58499908447266,
+   "affiliations": "",
+   "portscode": "",
+   "products": null,
+   "disclaimers": null,
+   "notices": null,
+   "self": null,
+   "expand": null,
+   "tideType": ""
+  },
+  {
+   "state": "NC",
+   "tidepredoffsets": {
+    "self": "https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/8652657/tidepredoffsets.json"
+   },
+   "type": "S",
+   "timemeridian": -75,
+   "reference_id": "8652587",
+   "timezonecorr": -5,
+   "id": "8652657",
+   "name": "Oregon Inlet Channel",
+   "lat": 35.7733,
+   "lng": -75.5583,
+   "affiliations": "",
+   "portscode": "",
+   "products": null,
+   "disclaimers": null,
+   "notices": null,
+   "self": null,
+   "expand": null,
+   "tideType": ""
+  },
+  {
+   "state": "NC",
+   "tidepredoffsets": {
+    "self": "https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/8652659/tidepredoffsets.json"
+   },
+   "type": "S",
+   "timemeridian": -75,
+   "reference_id": "8652587",
+   "timezonecorr": -5,
+   "id": "8652659",
+   "name": "Oregon Inlet Bridge",
+   "lat": 35.7733,
+   "lng": -75.5383,
+   "affiliations": "",
+   "portscode": "",
+   "products": null,
+   "disclaimers": null,
+   "notices": null,
+   "self": null,
+   "expand": null,
+   "tideType": ""
+  },
+  {
+   "state": "NC",
+   "tidepredoffsets": {
+    "self": "https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/8652678/tidepredoffsets.json"
+   },
+   "type": "R",
+   "timemeridian": -75,
+   "reference_id": "",
+   "timezonecorr": -5,
+   "id": "8652678",
+   "name": "Oregon Inlet (USCG Station)",
+   "lat": 35.7683,
+   "lng": -75.5267,
+   "affiliations": "",
+   "portscode": "",
+   "products": null,
+   "disclaimers": null,
+   "notices": null,
+   "self": null,
+   "expand": null,
+   "tideType": ""
+  },
+  {
+   "state": "NC",
+   "tidepredoffsets": {
+    "self": "https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/8652737/tidepredoffsets.json"
+   },
+   "type": "S",
+   "timemeridian": -75,
+   "reference_id": "8652587",
+   "timezonecorr": -5,
+   "id": "8652737",
+   "name": "Davis Slough",
+   "lat": 35.7483,
+   "lng": -75.5533,
+   "affiliations": "",
+   "portscode": "",
+   "products": null,
+   "disclaimers": null,
+   "notices": null,
+   "self": null,
+   "expand": null,
+   "tideType": ""
+  },
+  {
+   "state": "NC",
+   "tidepredoffsets": {
+    "self": "https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/8653215/tidepredoffsets.json"
+   },
+   "type": "R",
+   "timemeridian": -75,
+   "reference_id": "",
+   "timezonecorr": -5,
+   "id": "8653215",
+   "name": "Rodanthe, Pamlico Sound",
+   "lat": 35.595001220703125,
+   "lng": -75.4717025756836,
+   "affiliations": "",
+   "portscode": "",
+   "products": null,
+   "disclaimers": null,
+   "notices": null,
+   "self": null,
+   "expand": null,
+   "tideType": ""
+  }
+ ]
+}

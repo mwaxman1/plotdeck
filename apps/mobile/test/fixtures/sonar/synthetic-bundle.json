@@ -1,0 +1,18 @@
+{
+  "manifest": {
+    "version": 1,
+    "id": "synthetic-sonar-001",
+    "recordingLabel": "SYNTHETIC lab fixture — not a vessel recording",
+    "provenance": "synthetic",
+    "timeBase": { "unit": "ms" },
+    "channels": [
+      { "id": "synthetic-down", "label": "SYNTHETIC channel", "unit": "intensity-0-255", "positionUnit": "degrees" }
+    ]
+  },
+  "channels": [
+    { "id": "synthetic-down", "samples": [
+      { "time": 100, "position": { "latitude": 10, "longitude": 20 }, "intensities": [0, 63, 64, 255] },
+      { "time": 200, "position": { "latitude": 11, "longitude": 21 }, "intensities": [128, 192] }
+    ] }
+  ]
+}

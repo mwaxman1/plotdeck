@@ -1,0 +1,4 @@
+credentials.json
+
+# iOS signing credentials (local, never commit)
+ios/certs/

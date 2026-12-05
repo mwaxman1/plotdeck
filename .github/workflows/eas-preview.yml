@@ -1,0 +1,74 @@
+name: EAS internal preview
+
+on:
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: Installable platform to build
+        required: true
+        type: choice
+        options:
+          - android
+          - ios
+
+permissions:
+  contents: read
+
+jobs:
+  preview:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      APP_ENV: preview-sim
+      EAS_PROJECT_ID: ${{ secrets.EAS_PROJECT_ID }}
+      EXPO_NO_TELEMETRY: '1'
+      BUILD_PLATFORM: ${{ inputs.platform }}
+    steps:
+      - uses: actions/checkout@v7
+      # Dedicated per-job npm cache, never the user's ~/.npm. Exported through
+      # $GITHUB_ENV because the runner context is unavailable in job-level env;
+      # this step precedes setup-node so no npm step ever touches the user cache.
+      - run: echo "NPM_CONFIG_CACHE=${{ runner.tool_cache }}/plotdeck-npm-v2/${{ github.job }}" >> "$GITHUB_ENV"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          # setup-node v7 caches npm automatically; removing the explicit cache
+          # input alone does not disable it.
+          package-manager-cache: false
+      # Hosted runner starts cold: restore the dedicated npm dir. Self-hosted
+      # runners would keep their local dir warm and skip this remote cache.
+      - if: runner.environment == 'github-hosted'
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.tool_cache }}/plotdeck-npm-v2/${{ github.job }}
+          key: plotdeck-npm-v2-${{ runner.os }}-${{ runner.arch }}-${{ github.job }}-${{ hashFiles('package-lock.json') }}
+      - run: npm ci
+      - name: Verify Expo account and linked project
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        shell: bash
+        working-directory: apps/mobile
+        run: |
+          if [[ -z "$EXPO_TOKEN" || -z "$EAS_PROJECT_ID" ]]; then
+            echo 'Missing EXPO_TOKEN or EAS_PROJECT_ID repository secret.' >&2
+            exit 1
+          fi
+          if [[ "$BUILD_PLATFORM" != android && "$BUILD_PLATFORM" != ios ]]; then
+            echo 'Unsupported build platform.' >&2
+            exit 1
+          fi
+          configured_id=$(npx expo config --json | node -e "let s=''; process.stdin.on('data', c => s += c); process.stdin.on('end', () => process.stdout.write(JSON.parse(s).extra?.eas?.projectId ?? ''))")
+          if [[ "$configured_id" != "$EAS_PROJECT_ID" ]]; then
+            echo 'The app config project ID does not match EAS_PROJECT_ID.' >&2
+            exit 1
+          fi
+          npx --yes eas-cli@24.8.0 project:info --non-interactive > /dev/null
+      - run: npm run typecheck
+      - run: npm test
+      - name: Trigger signed internal build on EAS
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        working-directory: apps/mobile
+        run: npx --yes eas-cli@24.8.0 build --platform "$BUILD_PLATFORM" --profile preview-sim --non-interactive --no-wait
+

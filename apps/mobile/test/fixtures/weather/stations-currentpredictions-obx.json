@@ -1,0 +1,131 @@
+{
+ "count": 5,
+ "units": "meters",
+ "stations": [
+  {
+   "currentpredictionoffsets": {
+    "self": "https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/ACT6271_1/currentpredictionoffsets.json"
+   },
+   "currbin": 1,
+   "type": "S",
+   "depth": 1.83,
+   "depthType": "S",
+   "timezone_offset": "",
+   "harmonicConstituents": {
+    "self": "https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/ACT6271/harcon.json"
+   },
+   "id": "ACT6271",
+   "name": "Bodie Island-Pea Island, between",
+   "lat": 35.77667,
+   "lng": -75.535,
+   "affiliations": "",
+   "portscode": "",
+   "products": null,
+   "disclaimers": null,
+   "notices": null,
+   "self": "https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/ACT6271.json",
+   "expand": "currentpredictionoffsets,harcon",
+   "tideType": ""
+  },
+  {
+   "currentpredictionoffsets": {
+    "self": "https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/ACT6271_2/currentpredictionoffsets.json"
+   },
+   "currbin": 2,
+   "type": "S",
+   "depth": 3.66,
+   "depthType": "S",
+   "timezone_offset": "",
+   "harmonicConstituents": {
+    "self": "https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/ACT6271/harcon.json"
+   },
+   "id": "ACT6271",
+   "name": "Bodie Island-Pea Island, between",
+   "lat": 35.77667,
+   "lng": -75.535,
+   "affiliations": "",
+   "portscode": "",
+   "products": null,
+   "disclaimers": null,
+   "notices": null,
+   "self": "https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/ACT6271.json",
+   "expand": "currentpredictionoffsets,harcon",
+   "tideType": ""
+  },
+  {
+   "currentpredictionoffsets": {
+    "self": "https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/ACT6276_1/currentpredictionoffsets.json"
+   },
+   "currbin": 1,
+   "type": "S",
+   "depth": 1.83,
+   "depthType": "S",
+   "timezone_offset": "",
+   "harmonicConstituents": {
+    "self": "https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/ACT6276/harcon.json"
+   },
+   "id": "ACT6276",
+   "name": "Coast Guard Tower, southwest of",
+   "lat": 35.76167,
+   "lng": -75.53167,
+   "affiliations": "",
+   "portscode": "",
+   "products": null,
+   "disclaimers": null,
+   "notices": null,
+   "self": "https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/ACT6276.json",
+   "expand": "currentpredictionoffsets,harcon",
+   "tideType": ""
+  },
+  {
+   "currentpredictionoffsets": {
+    "self": "https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/ACT6276_2/currentpredictionoffsets.json"
+   },
+   "currbin": 2,
+   "type": "S",
+   "depth": 3.66,
+   "depthType": "S",
+   "timezone_offset": "",
+   "harmonicConstituents": {
+    "self": "https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/ACT6276/harcon.json"
+   },
+   "id": "ACT6276",
+   "name": "Coast Guard Tower, southwest of",
+   "lat": 35.76167,
+   "lng": -75.53167,
+   "affiliations": "",
+   "portscode": "",
+   "products": null,
+   "disclaimers": null,
+   "notices": null,
+   "self": "https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/ACT6276.json",
+   "expand": "currentpredictionoffsets,harcon",
+   "tideType": ""
+  },
+  {
+   "currentpredictionoffsets": {
+    "self": "https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/ACT6281_1/currentpredictionoffsets.json"
+   },
+   "currbin": 1,
+   "type": "S",
+   "depth": 1.83,
+   "depthType": "S",
+   "timezone_offset": "",
+   "harmonicConstituents": {
+    "self": "https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/ACT6281/harcon.json"
+   },
+   "id": "ACT6281",
+   "name": "Herbert C. Bonner Bridge, WSW of",
+   "lat": 35.77,
+   "lng": -75.54667,
+   "affiliations": "",
+   "portscode": "",
+   "products": null,
+   "disclaimers": null,
+   "notices": null,
+   "self": "https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/ACT6281.json",
+   "expand": "currentpredictionoffsets,harcon",
+   "tideType": ""
+  }
+ ]
+}

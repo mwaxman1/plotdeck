@@ -1,0 +1,270 @@
+name: PlotDeck checks
+
+on:
+  push:
+    # Only main. Feature branches are covered by pull_request below; keeping
+    # codex/** here made every push to a long-lived branch run the full
+    # android-native compile, and a branch push + its PR fired the whole
+    # workflow twice for one commit.
+    branches: [main]
+  pull_request:
+  # Manual handle: this is the only way to re-run the paths-filtered jobs
+  # (sync-service, chartpack, android-native) when a push touched none of
+  # their paths, or to re-validate after an account-level CI outage such as
+  # the 2026-09-28 Actions billing block. Without it, `gh run rerun` can
+  # only replay the jobs the filter already selected.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  # dorny/paths-filter reads the changed-file list for a pull_request through
+  # the GitHub API (GET /pulls/{n}/files). With only `contents: read` that call
+  # returns "Resource not accessible by integration", the `changes` job fails,
+  # and every gated job skips -- so every PR run goes red. Push runs read the
+  # diff locally and were never affected, which is why this hid behind green
+  # push runs. Added 2026-09-29; regression introduced with paths-filter.
+  pull-requests: read
+
+# One run per ref: a newer push cancels the older run instead of paying for
+# both. Superseded runs must never hold a runner (each android-native job is
+# an ~8-minute native compile).
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Decides which expensive jobs have anything new to say. A docs-only or
+  # test-only commit must not pay for an ~8-minute Gradle compile, a PostGIS
+  # service container, or a GDAL wheel install.
+  changes:
+    # GitHub-hosted by default (2026-11-26). The shared self-hosted box was
+    # overloaded: CPU-bound tests timed out, the PostGIS service container went
+    # unhealthy, and a host-installed tshark un-skipped an evidence test. Set the
+    # repository variable PLOTDECK_RUNNER to a JSON label list, e.g.
+    # ["self-hosted","linux","x64","mike-box"], to send every job back there
+    # (for example if hosted minutes run out); delete it to return to hosted.
+    runs-on: ${{ vars.PLOTDECK_RUNNER && fromJSON(vars.PLOTDECK_RUNNER) || 'ubuntu-latest' }}
+    timeout-minutes: 5
+    outputs:
+      # The manual-dispatch step wins when it ran; otherwise the changed-files
+      # filter decides. An empty step output falls through with `||`.
+      native: ${{ steps.force.outputs.native || steps.filter.outputs.native }}
+      service: ${{ steps.force.outputs.service || steps.filter.outputs.service }}
+      chartpack: ${{ steps.force.outputs.chartpack || steps.filter.outputs.chartpack }}
+      code: ${{ steps.force.outputs.code || steps.filter.outputs.code }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            native:
+              - 'apps/mobile/android/**'
+              - 'apps/mobile/modules/**'
+              - 'apps/mobile/app.config.ts'
+              - 'apps/mobile/package.json'
+              - 'modules/**'
+              - '.github/workflows/ci.yml'
+            service:
+              - 'services/**'
+              - 'packages/**'
+              - 'package-lock.json'
+              - '.github/workflows/ci.yml'
+            chartpack:
+              - 'tools/chartpack/**'
+              - '.github/workflows/ci.yml'
+            # Anything that is not documentation. Docs-only changes skip the
+            # JS suite and the expo exports entirely.
+            code:
+              - '**'
+              - '!**/*.md'
+              - '!docs/**'
+              - '!specs/**'
+              - '!evidence/**'
+      # A manual dispatch has no diff to inspect, so every filter above
+      # reports false and all three gated jobs would skip. Forcing them true
+      # is the whole point of the dispatch: run the full suite on demand.
+      - if: github.event_name == 'workflow_dispatch'
+        run: |
+          echo "native=true" >> "$GITHUB_OUTPUT"
+          echo "service=true" >> "$GITHUB_OUTPUT"
+          echo "chartpack=true" >> "$GITHUB_OUTPUT"
+          echo "code=true" >> "$GITHUB_OUTPUT"
+        id: force
+
+  sync-service:
+    needs: changes
+    if: needs.changes.outputs.service == 'true'
+    # Runner: see the `changes` job.
+    runs-on: ${{ vars.PLOTDECK_RUNNER && fromJSON(vars.PLOTDECK_RUNNER) || 'ubuntu-latest' }}
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgis/postgis:17-3.5
+        env:
+          POSTGRES_PASSWORD: dev-only
+          POSTGRES_DB: plotdeck_sync
+        # Self-hosted only (PLOTDECK_RUNNER set): host port 55442 must be FREE on
+        # that box before the job starts, or the job dies in "Initialize
+        # containers" with "Bind for 0.0.0.0:<port> failed: port is already
+        # allocated". Hosted runners start empty, so this cannot collide there.
+        # 5432 is definitely unavailable — a Supabase docker stack owns it.
+        # apparmor=unconfined: on this host docker-default denies signals between
+        # processes in the container, so the postgis entrypoint hangs and the
+        # health check never passes. The container is dev-only and on loopback.
+        ports:
+          - 55442:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d plotdeck_sync"
+          --health-interval 10s --health-timeout 5s --health-retries 5
+          --security-opt apparmor=unconfined
+    env:
+      APP_ENV: development
+      DATABASE_URL: postgres://postgres:dev-only@127.0.0.1:55442/plotdeck_sync
+    steps:
+      - uses: actions/checkout@v7
+      - run: echo "NPM_CONFIG_CACHE=${{ runner.tool_cache }}/plotdeck-npm-v2/${{ github.job }}" >> "$GITHUB_ENV"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - if: runner.environment == 'github-hosted'
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.tool_cache }}/plotdeck-npm-v2/${{ github.job }}
+          key: plotdeck-npm-v2-${{ runner.os }}-${{ runner.arch }}-${{ github.job }}-${{ hashFiles('package-lock.json') }}
+      - run: npm ci
+      - run: npm run typecheck -w @plotdeck/sync
+      - run: npm run migrate-up -w @plotdeck/sync
+      - run: npm test -w @plotdeck/sync
+
+  checks:
+    needs: changes
+    # Skipped entirely for documentation-only commits.
+    if: needs.changes.outputs.code == 'true'
+    # Runner: see the `changes` job.
+    runs-on: ${{ vars.PLOTDECK_RUNNER && fromJSON(vars.PLOTDECK_RUNNER) || 'ubuntu-latest' }}
+    timeout-minutes: 20
+    env:
+      EXPO_NO_TELEMETRY: '1'
+    steps:
+      - uses: actions/checkout@v7
+      # Dedicated per-job npm cache, never the user's ~/.npm. Exported through
+      # $GITHUB_ENV because the runner context is unavailable in job-level env;
+      # this step precedes setup-node so no npm step ever touches the user cache.
+      - run: echo "NPM_CONFIG_CACHE=${{ runner.tool_cache }}/plotdeck-npm-v2/${{ github.job }}" >> "$GITHUB_ENV"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          # setup-node v7 caches npm automatically; removing the explicit cache
+          # input alone does not disable it.
+          package-manager-cache: false
+      # Hosted runners start cold: restore the dedicated npm dir. Self-hosted
+      # runners keep their local dir warm and skip this remote cache entirely.
+      - if: runner.environment == 'github-hosted'
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.tool_cache }}/plotdeck-npm-v2/${{ github.job }}
+          key: plotdeck-npm-v2-${{ runner.os }}-${{ runner.arch }}-${{ github.job }}-${{ hashFiles('package-lock.json') }}
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: python3 tools/verify_replay_table.py
+      - run: python3 tools/motor_digest.py --self-test
+      - run: python3 tools/motor_command.py --self-test
+      - run: python -m unittest discover -s tests -p 'test_*.py'
+      - run: npx expo export --platform android
+        working-directory: apps/mobile
+      - run: npx expo export --platform ios
+        working-directory: apps/mobile
+
+  # Chart-pack pipeline unit tests (synthetic fixtures only; no NOAA cells are downloaded).
+  # The pinned pyogrio wheel bundles the exact GDAL the pipeline requires.
+  chartpack:
+    needs: changes
+    if: needs.changes.outputs.chartpack == 'true'
+    # Runner: see the `changes` job.
+    runs-on: ${{ vars.PLOTDECK_RUNNER && fromJSON(vars.PLOTDECK_RUNNER) || 'ubuntu-latest' }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        id: python
+        with:
+          python-version: '3.12'
+      # The chartpack interpreter is a venv that is NOT gitignored, so it survives in a
+      # persistent self-hosted workspace. NEVER gate the test step on a cache "hit":
+      # actions/cache reports a hit whenever a cache ENTRY matches the key, even when the
+      # restored content is empty/unusable. That produced `line 1:
+      # .venv-chartpack/bin/python: No such file or directory` (exit 127) with the
+      # install step skipped. Always repair the venv instead of trusting the cache.
+      - id: venv-cache
+        uses: actions/cache@v4
+        with:
+          path: .venv-chartpack
+          key: chartpack-venv-${{ runner.os }}-py${{ steps.python.outputs.python-version }}-${{ hashFiles('tools/chartpack/requirements.txt') }}
+      - name: Ensure chartpack venv
+        run: |
+          if [ ! -x .venv-chartpack/bin/python ]; then
+            rm -rf .venv-chartpack
+            python -m venv .venv-chartpack
+          fi
+          .venv-chartpack/bin/pip install --require-virtualenv -r tools/chartpack/requirements.txt
+      - run: .venv-chartpack/bin/python -m unittest discover -s tools/chartpack/tests -p 'test_*.py'
+
+  android-native:
+    needs: [checks, changes]
+    if: needs.changes.outputs.native == 'true'
+    # Runner: see the `changes` job.
+    runs-on: ${{ vars.PLOTDECK_RUNNER && fromJSON(vars.PLOTDECK_RUNNER) || 'ubuntu-latest' }}
+    timeout-minutes: 45
+    env:
+      APP_ENV: preview-sim
+      EXPO_NO_TELEMETRY: '1'
+    steps:
+      - uses: actions/checkout@v7
+      # Dedicated per-job npm cache, never the user's ~/.npm. Exported through
+      # $GITHUB_ENV because the runner context is unavailable in job-level env;
+      # this step precedes setup-node so no npm step ever touches the user cache.
+      - run: echo "NPM_CONFIG_CACHE=${{ runner.tool_cache }}/plotdeck-npm-v2/${{ github.job }}" >> "$GITHUB_ENV"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          # setup-node v7 caches npm automatically; removing the explicit cache
+          # input alone does not disable it.
+          package-manager-cache: false
+      # Hosted runners start cold: restore the dedicated npm dir. Self-hosted
+      # runners keep their local dir warm and skip this remote cache entirely.
+      - if: runner.environment == 'github-hosted'
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.tool_cache }}/plotdeck-npm-v2/${{ github.job }}
+          key: plotdeck-npm-v2-${{ runner.os }}-${{ runner.arch }}-${{ github.job }}-${{ hashFiles('package-lock.json') }}
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      # Gradle cache policy. The self-hosted runner keeps a shared, persistent
+      # Gradle User Home, so remote caching is disabled there and cache-cleanup
+      # is 'never' so this action can never evict that shared cache. Non-push
+      # events read only; only a push may write. Wrapper validation stays on.
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-disabled: ${{ runner.environment != 'github-hosted' }}
+          cache-read-only: ${{ github.event_name != 'push' }}
+          cache-cleanup: never
+          dependency-graph: disabled
+          build-scan-publish: false
+          validate-wrappers: true
+      - run: npm ci
+      - run: npx expo prebuild --platform android --no-install
+        working-directory: apps/mobile
+      - run: chmod +x gradlew
+        working-directory: apps/mobile/android
+      # Compile both hardware-facing native modules without materializing a
+      # full APK on the small hosted runner. Installable artifacts are EAS gates.
+      - run: ./gradlew :plotdeck-motor-diagnostics:compileDebugKotlin :plotdeck-local-speech:compileDebugKotlin :plotdeck-network-diagnostics:compileDebugKotlin :expo-speech-recognition:compileDebugKotlin --no-daemon --max-workers=2 --build-cache
+        working-directory: apps/mobile/android

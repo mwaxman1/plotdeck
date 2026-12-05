@@ -1,0 +1,116 @@
+{
+  "buttonCodes": {
+    "0x11": "steer_left",
+    "0x22": "steer_right",
+    "0x33": "speed_up",
+    "0x44": "speed_down",
+    "0x55": "prop_toggle",
+    "0x69": "speed_preset",
+    "0x99": "anchor",
+    "0xbb": "heading_n"
+  },
+  "credentials": [],
+  "deviceAddresses": [],
+  "directionEvidence": {
+    "buttonFrames": "dbff.. RFCOMM UIH frames are SENT by the phone (HCI Sent / host->controller); all mapped events are Sent",
+    "correction": "the original research decoder read the snoop direction bit backwards and labeled both classes wrongly (BT-A1)",
+    "stateAndHeartbeat": "d9ff.. UIH frames (type 0x02 state reports, type 0x03 telemetry) are RECEIVED from the motor"
+  },
+  "evidence": {
+    "captures": {
+      "ipilot.btsnoop": "fe760a0979b094e22fca211266d04ef48ae101e1296a9d14854e485f143978b0",
+      "map.btsnoop": "72f68e07a7a06bc83cade1a00f54df30e8a306bdfa4083315376a5e5a91db1f2",
+      "verify.btsnoop": "b69e524996d632e7c3f0119c181f953d6579d01c605258316fc129c3c782a2fd"
+    },
+    "tapLog": "0857517d0358a17cd0f3b17f2a5b3c5baeeaa0d937db2892ed4c9200dd43e55f",
+    "tshark": "TShark (Wireshark) 4.2.2 (Git v4.2.2 packaged as 4.2.2-1.1build3).",
+    "verificationReport": "docs/test-results/verification-report.json"
+  },
+  "frameGrammar": {
+    "appFrames": "payload is a sequence of 50 <type> <len:le16> <body>",
+    "fcs": "CRC-8 poly 0x07 init 0xFF final 0xFF-fcs; UIH covers address+control, other frames add the length byte(s)",
+    "observedShapes": {
+      "rcvd|0x02|1": 3022,
+      "rcvd|0x03|20": 5942,
+      "rcvd|0x04|128": 10,
+      "rcvd|0x05|16": 10,
+      "sent|0x01|8": 3012,
+      "sent|0x04|0": 10,
+      "sent|0x04|20": 10
+    },
+    "rfcomm": "address(EA=1, dlci 54) | control (UIH 0xEF/0xFF) | 1-byte length | credit octet when P/F set | payload | FCS",
+    "stateVValues": {
+      "0x00": 753,
+      "0x01": 753,
+      "0x02": 753,
+      "0x03": 753,
+      "0x04": 10
+    }
+  },
+  "knownSemantics": {
+    "clock": {
+      "assertedButtonTaps": 16,
+      "interpretation": "The snoop epoch correction (record_us - 0x00dcddb30f2f8000) yields the capture's real date. The residual beyond that is a measured offset (here close to a whole number of hours) with sub-second per-tap spread, derived from the (tap, event) deltas alone. A timezone-offset explanation \u2014 one of the two clocks (the phone's snoop writer or the host tap logger) applying local wall time where the other applied UTC \u2014 is plausible, but the evidence does not show which clock or writer applied which convention, so the cause is a hypothesis, not a demonstrated fact. Likewise the sub-second spread is consistent with tap dispatch/injection latency, which this evidence cannot separate from clock skew; windows tolerate it and it is reported per tap. Correlation never matches time-of-day alone.",
+      "method": "argmax coverage over tap_us - event_us deltas (+-2 s tolerance), offset = median covered delta",
+      "offsetCloseToWholeHours": true,
+      "perTapResidualSeconds": [
+        14399.873243,
+        14399.927144,
+        14399.951001,
+        14399.960863,
+        14399.995363,
+        14400.042195,
+        14400.076346,
+        14400.090665,
+        14400.116207,
+        14400.121718,
+        14400.122886,
+        14400.128291,
+        14400.130267,
+        14400.145791,
+        14400.149151,
+        14400.1589
+      ],
+      "residualOffsetSeconds": 14400.103436,
+      "tapsCovered": 16
+    },
+    "reproducedButtonIdentity": "8/8 map, 8/8 shuffled verify, silent null"
+  },
+  "link": {
+    "hciHandles": "ephemeral and reused across reconnects; tracked per connection epoch",
+    "l2capCids": "dynamic; differ per direction and per connection epoch; never hard-code",
+    "pairingSecurity": "bonded session observed; encryption state per session not re-verified in this slice",
+    "rfcommDlci": 54,
+    "transport": "Classic BR/EDR (HCI snoop, H4 datalink 1002)"
+  },
+  "liveSender": {
+    "reason": "no send contract, acknowledgement, state feedback or prop-state semantics has been established; this slice replays captures only",
+    "supported": false
+  },
+  "movementEnabled": false,
+  "nonButtonCodes": {
+    "0xf1": "routine idle poll value, present on every poll",
+    "0xf3": "phone-sent status code, unknown meaning, sparse",
+    "0xff": "steer-active modifier observed only after steer events"
+  },
+  "profileId": "minnkota-ipilot-bredr-rfcomm/observed-only",
+  "redaction": "no device addresses, names or credentials appear in this profile; payloads shown are short protocol frames only",
+  "schema": "plotdeck-protocol-profile/1",
+  "status": "replay-audited; no live sender, no physical test",
+  "supportedLiveCommands": [],
+  "telemetry": {
+    "batteryOrStatusFrames": "present but not decoded",
+    "liveHeading": "unsupported",
+    "livePosition": "unsupported",
+    "livePropState": "unsupported",
+    "liveSpeed": "unsupported"
+  },
+  "unknownSemantics": [
+    "send contract: whether the observed frames alone reproduce motor actuation outside the vendor app's own session is NOT established",
+    "acknowledgement and sequence-number policy (seq byte) not decoded",
+    "type 0x02 state-report V values 0x00-0x04: meanings unverified",
+    "type 0x03 telemetry body, type 0x04/0x05 frames: unknown",
+    "prop on/off state is not observable in this evidence; prop_toggle is a toggle and cannot serve as a known stop",
+    "no stop semantics, no mode status, no error frames decoded"
+  ]
+}

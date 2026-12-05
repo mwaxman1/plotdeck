@@ -1,0 +1,8 @@
+{
+  "name": "@plotdeck/motor-diagnostics",
+  "version": "0.1.0",
+  "private": true,
+  "main": "index.ts",
+  "description": "Non-actuating platform capability and RFCOMM diagnostic module for PlotDeck"
+}
+

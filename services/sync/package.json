@@ -1,0 +1,26 @@
+{
+  "name": "@plotdeck/sync",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "PlotDeck private sync service (versioned HTTP API and crew sharing fixture)",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "migrate-up": "node src/main.ts migrate-up",
+    "migrate-down": "node src/main.ts migrate-down",
+    "serve": "node src/main.ts serve",
+    "typecheck": "tsc --noEmit -p .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@plotdeck/sync-contract": "0.1.0",
+    "pg": "8.23.1",
+    "ws": "8.21.3"
+  },
+  "devDependencies": {
+    "@types/pg": "8.23.1",
+    "@types/ws": "8.18.2"
+  }
+}

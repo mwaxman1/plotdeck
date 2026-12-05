@@ -1,0 +1,23 @@
+{
+  "name": "plotdeck",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "apps/mobile",
+    "packages/sync-contract",
+    "services/sync"
+  ],
+  "scripts": {
+    "typecheck": "npm run typecheck -w @plotdeck/mobile -w @plotdeck/sync",
+    "test": "npm run test -w @plotdeck/mobile",
+    "mobile:start": "npm run start -w @plotdeck/mobile",
+    "mobile:export": "npm run export:android -w @plotdeck/mobile",
+    "test:sync": "npm run test -w @plotdeck/sync"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "9.6.0",
+    "@types/node": "26.6.2",
+    "better-sqlite3": "13.0.3",
+    "vitest": "5.0.1"
+  }
+}

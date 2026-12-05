@@ -1,0 +1,10 @@
+# Pinned chart-pack toolchain (Python 3.11+). Install into a venv:
+#   python3 -m venv .venv && .venv/bin/pip install -r tools/chartpack/requirements.txt
+# pyogrio's manylinux wheel bundles GDAL 3.12.4 with the S57 (read) and MVT (write) drivers;
+# the pipeline refuses to run on any other GDAL version (see extract.py GDAL_VERSION).
+pyogrio==0.13.0
+numpy==2.4.6
+certifi==2026.7.22
+packaging==26.3
+# Glyph rasterisation for the offline label fonts (wheel bundles FreeType 2.13.2).
+freetype-py==2.5.1
