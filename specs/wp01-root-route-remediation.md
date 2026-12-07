@@ -1,0 +1,26 @@
+# WP-01R — fix cold-start root route and close the native shell honestly
+
+## Reproduced failure
+The initial Claude Code WP-01 build left source uncommitted when it attempted to open a screenshot with the text-only `glm-5.3` model and the API returned `400 this model does not support image input`. The code was preserved in WIP commit `609e83e`; the inaccurate, uncommitted `docs/test-results/wp01-foundation.md` is NOT evidence. Local `npm ci`, `npm run typecheck`, `npm test` (50/50) and Android `expo export` all passed. A real locally built release APK SHA-256 `31d75751dfebae504ffb259428b1bea6bfd2d92f6b5e6b1f65b674c59beaf407` installs on a fresh Android 14 emulator configured at the S22's **1080×2340, 480dpi = 360×780dp**. `adb shell am start -n app.plotdeck.mobile/.MainActivity` opens **Expo Router “Unmatched Route / Page could not be found / plotdeck:///”** instead of PlotDeck. The app has `app/_layout.tsx` but NO `app/index.tsx`; `Stack.initialRouteName` alone does not route `/`. This is a real runtime FAIL that green typecheck/export/tests missed. The owner's actual S22 is attached by Wi-Fi ADB as `192.168.68.51:33011` (serial `<S22-serial>`) but is SECURELY LOCKED (`deviceLocked=1`); do NOT attempt a PIN, passcode, pattern, credential, fingerprint bypass, or airplane mode over Wi-Fi. On-device UI evidence remains NOT RUN until the owner unlocks.
+
+## Work, narrow and falsifiable
+1. Add a root Expo Router `app/index.tsx` that uses the already-initialized local boot state to redirect `/` to review when prior session is unclean and to Chart otherwise. Ensure first launch, `Continue locally`, and subsequent force-stop/relaunch do not redirect-loop or accidentally bypass review. Adjust `app/_layout.tsx`/`app/review.tsx` only if needed for this routing. A cold start with no path must land in the real PlotDeck shell, never Unmatched Route.
+2. Add a regression test for root-route existence/boot destination and distinct first-run versus unclean restart destinations. Static tests alone are insufficient: the operator will rebuild/install the APK and read the emulator's REAL UI hierarchy. Do not claim the runtime test from a test file's existence.
+3. Remove the trailing blank line at EOF in `apps/mobile/src/ui/Blocks.tsx`; `git diff --check` must pass. Keep every prior source test. Do not change the other tabs, persistence semantics, palette, or native permissions unless a tested runtime defect requires it.
+4. Rewrite `docs/test-results/wp01-foundation.md` to record exact true state. The prior report's lines claiming `COMMITTED`, screenshot inspection, and device results with “see below” placeholders were premature. As of this correction: source WIP commit exists; S22 installed package exists but is locked so S22 UI/persistence/landscape/airplane tests are NOT RUN; emulator cold start failed with Unmatched Route before correction. Record the corrected emulator test only if actually executed. If you cannot run it, mark it NOT RUN and leave operator verification pending. Do not claim image review or iPhone. No fabricated observation, screenshot text, success count or APK hash.
+
+## HARD MODEL LIMIT: NO IMAGE INPUT
+You are a TEXT-ONLY model. DO NOT open/read/include screenshots, `.png`, `.jpg`, `.webp`, icon binaries or any image in a tool request. Do NOT use `Read` on an image file, use screenshot tools, or ask Claude Code to review pixels. The independent operator will capture screenshots and call a vision-capable tool separately. You may use text-only `uiautomator dump` and `aapt` if needed. The existing icon assets can remain untouched.
+
+## Allowed paths
+`apps/mobile/app/index.tsx` (new), `apps/mobile/app/_layout.tsx`, `apps/mobile/app/review.tsx`, `apps/mobile/test/bootflow.test.ts` or one new `apps/mobile/test/rootroute.test.ts`, `apps/mobile/src/ui/Blocks.tsx`, `docs/test-results/wp01-foundation.md`. If a larger change is necessary, explain it instead of editing outside the allowlist. `specs/wp01-root-route-remediation.md` is an orchestration artifact and exempt. NO motor/sender/BT permission, no raw capture import, no outside repos, no paid/remote action.
+
+## Acceptance
+A. `npm run typecheck`, `npm test`, `npm run mobile:export` exit 0, with a new test that would fail on the previous no-index artifact. `git diff --check` clean. Original 50 tests still pass.
+B. `APP_ENV=preview-sim ./gradlew assembleRelease` in `apps/mobile/android` (or equivalent local build) exits 0 and generates a nonempty APK whose hash is reported. No remote EAS. The operator will independently install the NEW APK on emulator and verify text hierarchy; do not reuse the old APK to claim the fix.
+C. Real emulator text UI after install/launch shows PlotDeck rather than Unmatched Route, persistent SIMULATED banner and five tabs. Force-stop/relaunch shows the conservative review before tabs and only the explicit Continue locally path proceeds. If not run, leave criterion NOT RUN, never PASS.
+D. Report distinguishes compiled/built, emulator runtime, S22 installed-but-locked, iPhone NOT RUN, visual review NOT RUN. Source commits/changed files within allowlist; clean git status. No image read or actuation.
+
+## Reference files
+BUILD-RULES.md (the operator's local build rules; not part of this repository)
+TYPESCRIPT-RULES.md (the operator's local TypeScript rules; not part of this repository)

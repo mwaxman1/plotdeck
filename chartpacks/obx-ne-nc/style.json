@@ -1,0 +1,3469 @@
+{
+ "version": 8,
+ "name": "PlotDeck planning pack",
+ "metadata": {
+  "plotdeck:style-version": 1,
+  "plotdeck:depth-unit": "m"
+ },
+ "glyphs": "pack://fonts/{fontstack}/{range}.pbf",
+ "sprite": "pack://sprites/sprite",
+ "sources": {
+  "enc-b2": {
+   "type": "vector",
+   "tiles": [
+    "pack://tiles/b2/{z}/{x}/{y}.pbf"
+   ],
+   "minzoom": 5,
+   "maxzoom": 8
+  },
+  "enc-b3": {
+   "type": "vector",
+   "tiles": [
+    "pack://tiles/b3/{z}/{x}/{y}.pbf"
+   ],
+   "minzoom": 7,
+   "maxzoom": 10
+  },
+  "enc-b4": {
+   "type": "vector",
+   "tiles": [
+    "pack://tiles/b4/{z}/{x}/{y}.pbf"
+   ],
+   "minzoom": 9,
+   "maxzoom": 12
+  },
+  "enc-b5": {
+   "type": "vector",
+   "tiles": [
+    "pack://tiles/b5/{z}/{x}/{y}.pbf"
+   ],
+   "minzoom": 11,
+   "maxzoom": 14
+  }
+ },
+ "layers": [
+  {
+   "id": "sheet",
+   "type": "background",
+   "paint": {
+    "background-color": "#F4F1EA"
+   }
+  },
+  {
+   "id": "b2-depth",
+   "type": "fill",
+   "source": "enc-b2",
+   "source-layer": "enc",
+   "minzoom": 5,
+   "filter": [
+    "all",
+    [
+     "in",
+     [
+      "get",
+      "objl"
+     ],
+     [
+      "literal",
+      [
+       "DEPARE",
+       "DRGARE"
+      ]
+     ]
+    ],
+    [
+     "in",
+     [
+      "geometry-type"
+     ],
+     [
+      "literal",
+      [
+       "Polygon",
+       "MultiPolygon"
+      ]
+     ]
+    ]
+   ],
+   "paint": {
+    "fill-color": [
+     "case",
+     [
+      "==",
+      [
+       "get",
+       "d1"
+      ],
+      -9999
+     ],
+     "#D6D6D6",
+     [
+      "<",
+      [
+       "get",
+       "d1"
+      ],
+      0
+     ],
+     "#B9CFA4",
+     [
+      "<",
+      [
+       "get",
+       "d1"
+      ],
+      2
+     ],
+     "#8FC1E3",
+     [
+      "<",
+      [
+       "get",
+       "d1"
+      ],
+      5
+     ],
+     "#B5D7EE",
+     [
+      "<",
+      [
+       "get",
+       "d1"
+      ],
+      10
+     ],
+     "#D5E8F5",
+     "#F2F8FC"
+    ]
+   }
+  },
+  {
+   "id": "b2-unsurveyed",
+   "type": "fill",
+   "source": "enc-b2",
+   "source-layer": "enc",
+   "minzoom": 5,
+   "filter": [
+    "all",
+    [
+     "in",
+     [
+      "get",
+      "objl"
+     ],
+     [
+      "literal",
+      [
+       "UNSARE"
+      ]
+     ]
+    ],
+    [
+     "in",
+     [
+      "geometry-type"
+     ],
+     [
+      "literal",
+      [
+       "Polygon",
+       "MultiPolygon"
+      ]
+     ]
+    ]
+   ],
+   "paint": {
+    "fill-color": "#D6D6D6"
+   }
+  },
+  {
+   "id": "b2-land",
+   "type": "fill",
+   "source": "enc-b2",
+   "source-layer": "enc",
+   "minzoom": 5,
+   "filter": [
+    "all",
+    [
+     "in",
+     [
+      "get",
+      "objl"
+     ],
+     [
+      "literal",
+      [
+       "LNDARE"
+      ]
+     ]
+    ],
+    [
+     "in",
+     [
+      "geometry-type"
+     ],
+     [
+      "literal",
+      [
+       "Polygon",
+       "MultiPolygon"
+      ]
+     ]
+    ]
+   ],
+   "paint": {
+    "fill-color": "#E6D9AE"
+   }
+  },
+  {
+   "id": "b2-depcnt",
+   "type": "line",
+   "source": "enc-b2",
+   "source-layer": "enc",
+   "minzoom": 5,
+   "filter": [
+    "all",
+    [
+     "in",
+     [
+      "get",
+      "objl"
+     ],
+     [
+      "literal",
+      [
+       "DEPCNT"
+      ]
+     ]
+    ],
+    [
+     "in",
+     [
+      "geometry-type"
+     ],
+     [
+      "literal",
+      [
+       "LineString",
+       "MultiLineString",
+       "Polygon",
+       "MultiPolygon"
+      ]
+     ]
+    ]
+   ],
+   "paint": {
+    "line-color": "#6B8CA6",
+    "line-width": 0.7
+   }
+  },
+  {
+   "id": "b2-shore",
+   "type": "line",
+   "source": "enc-b2",
+   "source-layer": "enc",
+   "minzoom": 5,
+   "filter": [
+    "all",
+    [
+     "in",
+     [
+      "get",
+      "objl"
+     ],
+     [
+      "literal",
+      [
+       "COALNE",
+       "SLCONS"
+      ]
+     ]
+    ],
+    [
+     "in",
+     [
+      "geometry-type"
+     ],
+     [
+      "literal",
+      [
+       "LineString",
+       "MultiLineString",
+       "Polygon",
+       "MultiPolygon"
+      ]
+     ]
+    ]
+   ],
+   "paint": {
+    "line-color": "#3E3E3E",
+    "line-width": 1.2
+   }
+  },
+  {
+   "id": "b2-regulatory",
+   "type": "line",
+   "source": "enc-b2",
+   "source-layer": "enc",
+   "minzoom": 5,
+   "filter": [
+    "all",
+    [
+     "in",
+     [
+      "get",
+      "objl"
+     ],
+     [
+      "literal",
+      [
+       "RESARE",
+       "CTNARE",
+       "MIPARE",
+       "ACHARE",
+       "DMPGRD",
+       "PRCARE",
+       "CBLARE",
+       "PIPARE"
+      ]
+     ]
+    ],
+    [
+     "in",
+     [
+      "geometry-type"
+     ],
+     [
+      "literal",
+      [
+       "LineString",
+       "MultiLineString",
+       "Polygon",
+       "MultiPolygon"
+      ]
+     ]
+    ]
+   ],
+   "paint": {
+    "line-color": "#AD3AAD",
+    "line-width": 1.2,
+    "line-opacity": 0.8
+   }
+  },
+  {
+   "id": "b2-cables",
+   "type": "line",
+   "source": "enc-b2",
+   "source-layer": "enc",
+   "minzoom": 5,
+   "filter": [
+    "all",
+    [
+     "in",
+     [
+      "get",
+      "objl"
+     ],
+     [
+      "literal",
+      [
+       "CBLSUB",
+       "CBLOHD",
+       "PIPSOL"
+      ]
+     ]
+    ],
+    [
+     "in",
+     [
+      "geometry-type"
+     ],
+     [
+      "literal",
+      [
+       "LineString",
+       "MultiLineString",
+       "Polygon",
+       "MultiPolygon"
+      ]
+     ]
+    ]
+   ],
+   "paint": {
+    "line-color": "#AD3AAD",
+    "line-width": 1.0
+   }
+  },
+  {
+   "id": "b2-danger-area",
+   "type": "line",
+   "source": "enc-b2",
+   "source-layer": "enc",
+   "minzoom": 5,
+   "filter": [
+    "all",
+    [
+     "in",
+     [
+      "get",
+      "objl"
+     ],
+     [
+      "literal",
+      [
+       "WRECKS",
+       "OBSTRN",
+       "UWTROC"
+      ]
+     ]
+    ],
+    [
+     "in",
+     [
+      "geometry-type"
+     ],
+     [
+      "literal",
+      [
+       "Polygon",
+       "MultiPolygon"
+      ]
+     ]
+    ]
+   ],
+   "paint": {
+    "line-color": "#212121",
+    "line-width": 1.2
+   }
+  },
+  {
+   "id": "b2-soundg-z8",
+   "type": "symbol",
+   "source": "enc-b2",
+   "source-layer": "enc",
+   "minzoom": 8,
+   "filter": [
+    "all",
+    [
+     "in",
+     [
+      "get",
+      "objl"
+     ],
+     [
+      "literal",
+      [
+       "SOUNDG"
+      ]
+     ]
+    ],
+    [
+     "==",
+     [
+      "get",
+      "minz"
+     ],
+     8
+    ]
+   ],
+   "paint": {
+    "text-color": "#2F5475"
+   },
+   "layout": {
+    "text-field": [
+     "get",
+     "lbl"
+    ],
+    "text-font": [
+     "Inter-Regular"
+    ],
+    "text-size": 11,
+    "text-allow-overlap": true,
+    "text-ignore-placement": true
+   }
+  },
+  {
+   "id": "b2-depcnt-label",
+   "type": "symbol",
+   "source": "enc-b2",
+   "source-layer": "enc",
+   "minzoom": 5,
+   "filter": [
+    "all",
+    [
+     "in",
+     [
+      "get",
+      "objl"
+     ],
+     [
+      "literal",
+      [
+       "DEPCNT"
+      ]
+     ]
+    ],
+    [
+     "in",
+     [
+      "geometry-type"
+     ],
+     [
+      "literal",
+      [
+       "LineString",
+       "MultiLineString",
+       "Polygon",
+       "MultiPolygon"
+      ]
+     ]
+    ]
+   ],
+   "paint": {
+    "text-color": "#4F6F88",
+    "text-halo-color": "#FFFFFF",
+    "text-halo-width": 1
+   },
+   "layout": {
+    "text-field": [
+     "get",
+     "lbl"
+    ],
+    "text-font": [
+     "Inter-Regular"
+    ],
+    "text-size": 10,
+    "symbol-placement": "line"
+   }
+  },
+  {
+   "id": "b2-dangers",
+   "type": "symbol",
+   "source": "enc-b2",
+   "source-layer": "enc",
+   "minzoom": 5,
+   "filter": [
+    "all",
+    [
+     "in",
+     [
+      "get",
+      "objl"
+     ],
+     [
+      "literal",
+      [
+       "WRECKS",
+       "OBSTRN",
+       "UWTROC"
+      ]
+     ]
+    ],
+    [
+     "in",
+     [
+      "geometry-type"
+     ],
+     [
+      "literal",
+      [
+       "Point",
+       "MultiPoint"
+      ]
+     ]
+    ]
+   ],
+   "paint": {
+    "icon-color": "#212121",
+    "icon-halo-color": "#FFFFFF",
+    "icon-halo-width": 1.5,
+    "text-color": "#212121",
+    "text-halo-color": "#FFFFFF",
+    "text-halo-width": 1
+   },
+   "layout": {
+    "icon-allow-overlap": true,
+    "icon-ignore-placement": true,
+    "icon-size": 0.9,
+    "icon-image": [
+     "match",
+     [
+      "get",
+      "objl"
+     ],
+     "WRECKS",
+     "wreck",
+     "UWTROC",
+     "cross",
+     "ring"
+    ],
+    "text-field": [
+     "get",
+     "lbl"
+    ],
+    "text-font": [
+     "Inter-SemiBold"
+    ],
+    "text-size": 10,
+    "text-offset": [
+     0,
+     1.1
+    ],
+    "text-optional": true
+   }
+  },
+  {
+   "id": "b2-lights",
+   "type": "symbol",
+   "source": "enc-b2",
+   "source-layer": "enc",
+   "minzoom": 5,
+   "filter": [
+    "all",
+    [
+     "in",
+     [
+      "get",
+      "objl"
+     ],
+     [
+      "literal",
+      [
+       "LIGHTS"
+      ]
+     ]
+    ],
+    [
+     "in",
+     [
+      "geometry-type"
+     ],
+     [
+      "literal",
+      [
+       "Point",
+       "MultiPoint"
+      ]
+     ]
+    ]
+   ],
+   "paint": {
+    "icon-color": [
+     "match",
+     [
+      "get",
+      "col"
+     ],
+     3,
+     "#C62828",
+     4,
+     "#2E7D32",
+     "#D98E04"
+    ],
+    "icon-halo-color": "#FFFFFF",
+    "icon-halo-width": 1
+   },
+   "layout": {
+    "icon-allow-overlap": true,
+    "icon-ignore-placement": true,
+    "icon-size": 0.9,
+    "icon-image": "flare",
+    "icon-anchor": "bottom-left"
+   }
+  },
+  {
+   "id": "b2-buoys",
+   "type": "symbol",
+   "source": "enc-b2",
+   "source-layer": "enc",
+   "minzoom": 5,
+   "filter": [
+    "all",
+    [
+     "in",
+     [
+      "get",
+      "objl"
+     ],
+     [
+      "literal",
+      [
+       "BOYLAT",
+       "BOYCAR",
+       "BOYISD",
+       "BOYSAW",
+       "BOYSPP"
+      ]
+     ]
+    ],
+    [
+     "in",
+     [
+      "geometry-type"
+     ],
+     [
+      "literal",
+      [
+       "Point",
+       "MultiPoint"
+      ]
+     ]
+    ]
+   ],
+   "paint": {
+    "icon-color": [
+     "match",
+     [
+      "get",
+      "col"
+     ],
+     1,
+     "#FAFAFA",
+     2,
+     "#212121",
+     3,
+     "#C62828",
+     4,
+     "#2E7D32",
+     6,
+     "#E0A800",
+     "#7B1FA2"
+    ],
+    "icon-halo-color": "#424242",
+    "icon-halo-width": 1,
+    "text-color": "#212121",
+    "text-halo-color": "#FFFFFF",
+    "text-halo-width": 1
+   },
+   "layout": {
+    "icon-allow-overlap": true,
+    "icon-ignore-placement": true,
+    "icon-size": 0.9,
+    "icon-image": [
+     "match",
+     [
+      "get",
+      "shp"
+     ],
+     1,
+     "tri",
+     2,
+     "square",
+     3,
+     "circle",
+     4,
+     "pillar",
+     5,
+     "pillar",
+     "circle"
+    ],
+    "text-field": [
+     "get",
+     "nm"
+    ],
+    "text-font": [
+     "Inter-Regular"
+    ],
+    "text-size": 10,
+    "text-offset": [
+     0,
+     1.2
+    ],
+    "text-optional": true
+   }
+  },
+  {
+   "id": "b2-beacons",
+   "type": "symbol",
+   "source": "enc-b2",
+   "source-layer": "enc",
+   "minzoom": 5,
+   "filter": [
+    "all",
+    [
+     "in",
+     [
+      "get",
+      "objl"
+     ],
+     [
+      "literal",
+      [
+       "BCNLAT",
+       "BCNCAR",
+       "BCNISD",
+       "BCNSAW",
+       "BCNSPP",
+       "DAYMAR"
+      ]
+     ]
+    ],
+    [
+     "in",
+     [
+      "geometry-type"
+     ],
+     [
+      "literal",
+      [
+       "Point",
+       "MultiPoint"
+      ]
+     ]
+    ]
+   ],
+   "paint": {
+    "icon-color": [
+     "match",
+     [
+      "get",
+      "col"
+     ],
+     1,
+     "#FAFAFA",
+     2,
+     "#212121",
+     3,
+     "#C62828",
+     4,
+     "#2E7D32",
+     6,
+     "#E0A800",
+     "#7B1FA2"
+    ],
+    "icon-halo-color": "#424242",
+    "icon-halo-width": 1
+   },
+   "layout": {
+    "icon-allow-overlap": true,
+    "icon-ignore-placement": true,
+    "icon-size": 0.9,
+    "icon-image": "diamond"
+   }
+  },
+  {
+   "id": "b2-names",
+   "type": "symbol",
+   "source": "enc-b2",
+   "source-layer": "enc",
+   "minzoom": 5,
+   "filter": [
+    "all",
+    [
+     "in",
+     [
+      "get",
+      "objl"
+     ],
+     [
+      "literal",
+      [
+       "SEAARE",
+       "LNDRGN"
+      ]
+     ]
+    ]
+   ],
+   "paint": {
+    "text-color": "#5A5A5A",
+    "text-halo-color": "#FFFFFF",
+    "text-halo-width": 1
+   },
+   "layout": {
+    "text-field": [
+     "get",
+     "nm"
+    ],
+    "text-font": [
+     "Inter-SemiBold"
+    ],
+    "text-size": 12
+   }
+  },
+  {
+   "id": "b3-depth",
+   "type": "fill",
+   "source": "enc-b3",
+   "source-layer": "enc",
+   "minzoom": 7,
+   "filter": [
+    "all",
+    [
+     "in",
+     [
+      "get",
+      "objl"
+     ],
+     [
+      "literal",
+      [
+       "DEPARE",
+       "DRGARE"
+      ]
+     ]
+    ],
+    [
+     "in",
+     [
+      "geometry-type"
+     ],
+     [
+      "literal",
+      [
+       "Polygon",
+       "MultiPolygon"
+      ]
+     ]
+    ]
+   ],
+   "paint": {
+    "fill-color": [
+     "case",
+     [
+      "==",
+      [
+       "get",
+       "d1"
+      ],
+      -9999
+     ],
+     "#D6D6D6",
+     [
+      "<",
+      [
+       "get",
+       "d1"
+      ],
+      0
+     ],
+     "#B9CFA4",
+     [
+      "<",
+      [
+       "get",
+       "d1"
+      ],
+      2
+     ],
+     "#8FC1E3",
+     [
+      "<",
+      [
+       "get",
+       "d1"
+      ],
+      5
+     ],
+     "#B5D7EE",
+     [
+      "<",
+      [
+       "get",
+       "d1"
+      ],
+      10
+     ],
+     "#D5E8F5",
+     "#F2F8FC"
+    ]
+   }
+  },
+  {
+   "id": "b3-unsurveyed",
+   "type": "fill",
+   "source": "enc-b3",
+   "source-layer": "enc",
+   "minzoom": 7,
+   "filter": [
+    "all",
+    [
+     "in",
+     [
+      "get",
+      "objl"
+     ],
+     [
+      "literal",
+      [
+       "UNSARE"
+      ]
+     ]
+    ],
+    [
+     "in",
+     [
+      "geometry-type"
+     ],
+     [
+      "literal",
+      [
+       "Polygon",
+       "MultiPolygon"
+      ]
+     ]
+    ]
+   ],
+   "paint": {
+    "fill-color": "#D6D6D6"
+   }
+  },
+  {
+   "id": "b3-land",
+   "type": "fill",
+   "source": "enc-b3",
+   "source-layer": "enc",
+   "minzoom": 7,
+   "filter": [
+    "all",
+    [
+     "in",
+     [
+      "get",
+      "objl"
+     ],
+     [
+      "literal",
+      [
+       "LNDARE"
+      ]
+     ]
+    ],
+    [
+     "in",
+     [
+      "geometry-type"
+     ],
+     [
+      "literal",
+      [
+       "Polygon",
+       "MultiPolygon"
+      ]
+     ]
+    ]
+   ],
+   "paint": {
+    "fill-color": "#E6D9AE"
+   }
+  },
+  {
+   "id": "b3-depcnt",
+   "type": "line",
+   "source": "enc-b3",
+   "source-layer": "enc",
+   "minzoom": 7,
+   "filter": [
+    "all",
+    [
+     "in",
+     [
+      "get",
+      "objl"
+     ],
+     [
+      "literal",
+      [
+       "DEPCNT"
+      ]
+     ]
+    ],
+    [
+     "in",
+     [
+      "geometry-type"
+     ],
+     [
+      "literal",
+      [
+       "LineString",
+       "MultiLineString",
+       "Polygon",
+       "MultiPolygon"
+      ]
+     ]
+    ]
+   ],
+   "paint": {
+    "line-color": "#6B8CA6",
+    "line-width": 0.7
+   }
+  },
+  {
+   "id": "b3-shore",
+   "type": "line",
+   "source": "enc-b3",
+   "source-layer": "enc",
+   "minzoom": 7,
+   "filter": [
+    "all",
+    [
+     "in",
+     [
+      "get",
+      "objl"
+     ],
+     [
+      "literal",
+      [
+       "COALNE",
+       "SLCONS"
+      ]
+     ]
+    ],
+    [
+     "in",
+     [
+      "geometry-type"
+     ],
+     [
+      "literal",
+      [
+       "LineString",
+       "MultiLineString",
+       "Polygon",
+       "MultiPolygon"
+      ]
+     ]
+    ]
+   ],
+   "paint": {
+    "line-color": "#3E3E3E",
+    "line-width": 1.2
+   }
+  },
+  {
+   "id": "b3-regulatory",
+   "type": "line",
+   "source": "enc-b3",
+   "source-layer": "enc",
+   "minzoom": 7,
+   "filter": [
+    "all",
+    [
+     "in",
+     [
+      "get",
+      "objl"
+     ],
+     [
+      "literal",
+      [
+       "RESARE",
+       "CTNARE",
+       "MIPARE",
+       "ACHARE",
+       "DMPGRD",
+       "PRCARE",
+       "CBLARE",
+       "PIPARE"
+      ]
+     ]
+    ],
+    [
+     "in",
+     [
+      "geometry-type"
+     ],
+     [
+      "literal",
+      [
+       "LineString",
+       "MultiLineString",
+       "Polygon",
+       "MultiPolygon"
+      ]
+     ]
+    ]
+   ],
+   "paint": {
+    "line-color": "#AD3AAD",
+    "line-width": 1.2,
+    "line-opacity": 0.8
+   }
+  },
+  {
+   "id": "b3-cables",
+   "type": "line",
+   "source": "enc-b3",
+   "source-layer": "enc",
+   "minzoom": 7,
+   "filter": [
+    "all",
+    [
+     "in",
+     [
+      "get",
+      "objl"
+     ],
+     [
+      "literal",
+      [
+       "CBLSUB",
+       "CBLOHD",
+       "PIPSOL"
+      ]
+     ]
+    ],
+    [
+     "in",
+     [
+      "geometry-type"
+     ],
+     [
+      "literal",
+      [
+       "LineString",
+       "MultiLineString",
+       "Polygon",
+       "MultiPolygon"
+      ]
+     ]
+    ]
+   ],
+   "paint": {
+    "line-color": "#AD3AAD",
+    "line-width": 1.0
+   }
+  },
+  {
+   "id": "b3-danger-area",
+   "type": "line",
+   "source": "enc-b3",
+   "source-layer": "enc",
+   "minzoom": 7,
+   "filter": [
+    "all",
+    [
+     "in",
+     [
+      "get",
+      "objl"
+     ],
+     [
+      "literal",
+      [
+       "WRECKS",
+       "OBSTRN",
+       "UWTROC"
+      ]
+     ]
+    ],
+    [
+     "in",
+     [
+      "geometry-type"
+     ],
+     [
+      "literal",
+      [
+       "Polygon",
+       "MultiPolygon"
+      ]
+     ]
+    ]
+   ],
+   "paint": {
+    "line-color": "#212121",
+    "line-width": 1.2
+   }
+  },
+  {
+   "id": "b3-soundg-z10",
+   "type": "symbol",
+   "source": "enc-b3",
+   "source-layer": "enc",
+   "minzoom": 10,
+   "filter": [
+    "all",
+    [
+     "in",
+     [
+      "get",
+      "objl"
+     ],
+     [
+      "literal",
+      [
+       "SOUNDG"
+      ]
+     ]
+    ],
+    [
+     "==",
+     [
+      "get",
+      "minz"
+     ],
+     10
+    ]
+   ],
+   "paint": {
+    "text-color": "#2F5475"
+   },
+   "layout": {
+    "text-field": [
+     "get",
+     "lbl"
+    ],
+    "text-font": [
+     "Inter-Regular"
+    ],
+    "text-size": 11,
+    "text-allow-overlap": true,
+    "text-ignore-placement": true
+   }
+  },
+  {
+   "id": "b3-depcnt-label",
+   "type": "symbol",
+   "source": "enc-b3",
+   "source-layer": "enc",
+   "minzoom": 7,
+   "filter": [
+    "all",
+    [
+     "in",
+     [
+      "get",
+      "objl"
+     ],
+     [
+      "literal",
+      [
+       "DEPCNT"
+      ]
+     ]
+    ],
+    [
+     "in",
+     [
+      "geometry-type"
+     ],
+     [
+      "literal",
+      [
+       "LineString",
+       "MultiLineString",
+       "Polygon",
+       "MultiPolygon"
+      ]
+     ]
+    ]
+   ],
+   "paint": {
+    "text-color": "#4F6F88",
+    "text-halo-color": "#FFFFFF",
+    "text-halo-width": 1
+   },
+   "layout": {
+    "text-field": [
+     "get",
+     "lbl"
+    ],
+    "text-font": [
+     "Inter-Regular"
+    ],
+    "text-size": 10,
+    "symbol-placement": "line"
+   }
+  },
+  {
+   "id": "b3-dangers",
+   "type": "symbol",
+   "source": "enc-b3",
+   "source-layer": "enc",
+   "minzoom": 7,
+   "filter": [
+    "all",
+    [
+     "in",
+     [
+      "get",
+      "objl"
+     ],
+     [
+      "literal",
+      [
+       "WRECKS",
+       "OBSTRN",
+       "UWTROC"
+      ]
+     ]
+    ],
+    [
+     "in",
+     [
+      "geometry-type"
+     ],
+     [
+      "literal",
+      [
+       "Point",
+       "MultiPoint"
+      ]
+     ]
+    ]
+   ],
+   "paint": {
+    "icon-color": "#212121",
+    "icon-halo-color": "#FFFFFF",
+    "icon-halo-width": 1.5,
+    "text-color": "#212121",
+    "text-halo-color": "#FFFFFF",
+    "text-halo-width": 1
+   },
+   "layout": {
+    "icon-allow-overlap": true,
+    "icon-ignore-placement": true,
+    "icon-size": 0.9,
+    "icon-image": [
+     "match",
+     [
+      "get",
+      "objl"
+     ],
+     "WRECKS",
+     "wreck",
+     "UWTROC",
+     "cross",
+     "ring"
+    ],
+    "text-field": [
+     "get",
+     "lbl"
+    ],
+    "text-font": [
+     "Inter-SemiBold"
+    ],
+    "text-size": 10,
+    "text-offset": [
+     0,
+     1.1
+    ],
+    "text-optional": true
+   }
+  },
+  {
+   "id": "b3-lights",
+   "type": "symbol",
+   "source": "enc-b3",
+   "source-layer": "enc",
+   "minzoom": 7,
+   "filter": [
+    "all",
+    [
+     "in",
+     [
+      "get",
+      "objl"
+     ],
+     [
+      "literal",
+      [
+       "LIGHTS"
+      ]
+     ]
+    ],
+    [
+     "in",
+     [
+      "geometry-type"
+     ],
+     [
+      "literal",
+      [
+       "Point",
+       "MultiPoint"
+      ]
+     ]
+    ]
+   ],
+   "paint": {
+    "icon-color": [
+     "match",
+     [
+      "get",
+      "col"
+     ],
+     3,
+     "#C62828",
+     4,
+     "#2E7D32",
+     "#D98E04"
+    ],
+    "icon-halo-color": "#FFFFFF",
+    "icon-halo-width": 1
+   },
+   "layout": {
+    "icon-allow-overlap": true,
+    "icon-ignore-placement": true,
+    "icon-size": 0.9,
+    "icon-image": "flare",
+    "icon-anchor": "bottom-left"
+   }
+  },
+  {
+   "id": "b3-buoys",
+   "type": "symbol",
+   "source": "enc-b3",
+   "source-layer": "enc",
+   "minzoom": 7,
+   "filter": [
+    "all",
+    [
+     "in",
+     [
+      "get",
+      "objl"
+     ],
+     [
+      "literal",
+      [
+       "BOYLAT",
+       "BOYCAR",
+       "BOYISD",
+       "BOYSAW",
+       "BOYSPP"
+      ]
+     ]
+    ],
+    [
+     "in",
+     [
+      "geometry-type"
+     ],
+     [
+      "literal",
+      [
+       "Point",
+       "MultiPoint"
+      ]
+     ]
+    ]
+   ],
+   "paint": {
+    "icon-color": [
+     "match",
+     [
+      "get",
+      "col"
+     ],
+     1,
+     "#FAFAFA",
+     2,
+     "#212121",
+     3,
+     "#C62828",
+     4,
+     "#2E7D32",
+     6,
+     "#E0A800",
+     "#7B1FA2"
+    ],
+    "icon-halo-color": "#424242",
+    "icon-halo-width": 1,
+    "text-color": "#212121",
+    "text-halo-color": "#FFFFFF",
+    "text-halo-width": 1
+   },
+   "layout": {
+    "icon-allow-overlap": true,
+    "icon-ignore-placement": true,
+    "icon-size": 0.9,
+    "icon-image": [
+     "match",
+     [
+      "get",
+      "shp"
+     ],
+     1,
+     "tri",
+     2,
+     "square",
+     3,
+     "circle",
+     4,
+     "pillar",
+     5,
+     "pillar",
+     "circle"
+    ],
+    "text-field": [
+     "get",
+     "nm"
+    ],
+    "text-font": [
+     "Inter-Regular"
+    ],
+    "text-size": 10,
+    "text-offset": [
+     0,
+     1.2
+    ],
+    "text-optional": true
+   }
+  },
+  {
+   "id": "b3-beacons",
+   "type": "symbol",
+   "source": "enc-b3",
+   "source-layer": "enc",
+   "minzoom": 7,
+   "filter": [
+    "all",
+    [
+     "in",
+     [
+      "get",
+      "objl"
+     ],
+     [
+      "literal",
+      [
+       "BCNLAT",
+       "BCNCAR",
+       "BCNISD",
+       "BCNSAW",
+       "BCNSPP",
+       "DAYMAR"
+      ]
+     ]
+    ],
+    [
+     "in",
+     [
+      "geometry-type"
+     ],
+     [
+      "literal",
+      [
+       "Point",
+       "MultiPoint"
+      ]
+     ]
+    ]
+   ],
+   "paint": {
+    "icon-color": [
+     "match",
+     [
+      "get",
+      "col"
+     ],
+     1,
+     "#FAFAFA",
+     2,
+     "#212121",
+     3,
+     "#C62828",
+     4,
+     "#2E7D32",
+     6,
+     "#E0A800",
+     "#7B1FA2"
+    ],
+    "icon-halo-color": "#424242",
+    "icon-halo-width": 1
+   },
+   "layout": {
+    "icon-allow-overlap": true,
+    "icon-ignore-placement": true,
+    "icon-size": 0.9,
+    "icon-image": "diamond"
+   }
+  },
+  {
+   "id": "b3-names",
+   "type": "symbol",
+   "source": "enc-b3",
+   "source-layer": "enc",
+   "minzoom": 7,
+   "filter": [
+    "all",
+    [
+     "in",
+     [
+      "get",
+      "objl"
+     ],
+     [
+      "literal",
+      [
+       "SEAARE",
+       "LNDRGN"
+      ]
+     ]
+    ]
+   ],
+   "paint": {
+    "text-color": "#5A5A5A",
+    "text-halo-color": "#FFFFFF",
+    "text-halo-width": 1
+   },
+   "layout": {
+    "text-field": [
+     "get",
+     "nm"
+    ],
+    "text-font": [
+     "Inter-SemiBold"
+    ],
+    "text-size": 12
+   }
+  },
+  {
+   "id": "b4-depth",
+   "type": "fill",
+   "source": "enc-b4",
+   "source-layer": "enc",
+   "minzoom": 9,
+   "filter": [
+    "all",
+    [
+     "in",
+     [
+      "get",
+      "objl"
+     ],
+     [
+      "literal",
+      [
+       "DEPARE",
+       "DRGARE"
+      ]
+     ]
+    ],
+    [
+     "in",
+     [
+      "geometry-type"
+     ],
+     [
+      "literal",
+      [
+       "Polygon",
+       "MultiPolygon"
+      ]
+     ]
+    ]
+   ],
+   "paint": {
+    "fill-color": [
+     "case",
+     [
+      "==",
+      [
+       "get",
+       "d1"
+      ],
+      -9999
+     ],
+     "#D6D6D6",
+     [
+      "<",
+      [
+       "get",
+       "d1"
+      ],
+      0
+     ],
+     "#B9CFA4",
+     [
+      "<",
+      [
+       "get",
+       "d1"
+      ],
+      2
+     ],
+     "#8FC1E3",
+     [
+      "<",
+      [
+       "get",
+       "d1"
+      ],
+      5
+     ],
+     "#B5D7EE",
+     [
+      "<",
+      [
+       "get",
+       "d1"
+      ],
+      10
+     ],
+     "#D5E8F5",
+     "#F2F8FC"
+    ]
+   }
+  },
+  {
+   "id": "b4-unsurveyed",
+   "type": "fill",
+   "source": "enc-b4",
+   "source-layer": "enc",
+   "minzoom": 9,
+   "filter": [
+    "all",
+    [
+     "in",
+     [
+      "get",
+      "objl"
+     ],
+     [
+      "literal",
+      [
+       "UNSARE"
+      ]
+     ]
+    ],
+    [
+     "in",
+     [
+      "geometry-type"
+     ],
+     [
+      "literal",
+      [
+       "Polygon",
+       "MultiPolygon"
+      ]
+     ]
+    ]
+   ],
+   "paint": {
+    "fill-color": "#D6D6D6"
+   }
+  },
+  {
+   "id": "b4-land",
+   "type": "fill",
+   "source": "enc-b4",
+   "source-layer": "enc",
+   "minzoom": 9,
+   "filter": [
+    "all",
+    [
+     "in",
+     [
+      "get",
+      "objl"
+     ],
+     [
+      "literal",
+      [
+       "LNDARE"
+      ]
+     ]
+    ],
+    [
+     "in",
+     [
+      "geometry-type"
+     ],
+     [
+      "literal",
+      [
+       "Polygon",
+       "MultiPolygon"
+      ]
+     ]
+    ]
+   ],
+   "paint": {
+    "fill-color": "#E6D9AE"
+   }
+  },
+  {
+   "id": "b4-depcnt",
+   "type": "line",
+   "source": "enc-b4",
+   "source-layer": "enc",
+   "minzoom": 9,
+   "filter": [
+    "all",
+    [
+     "in",
+     [
+      "get",
+      "objl"
+     ],
+     [
+      "literal",
+      [
+       "DEPCNT"
+      ]
+     ]
+    ],
+    [
+     "in",
+     [
+      "geometry-type"
+     ],
+     [
+      "literal",
+      [
+       "LineString",
+       "MultiLineString",
+       "Polygon",
+       "MultiPolygon"
+      ]
+     ]
+    ]
+   ],
+   "paint": {
+    "line-color": "#6B8CA6",
+    "line-width": 0.7
+   }
+  },
+  {
+   "id": "b4-shore",
+   "type": "line",
+   "source": "enc-b4",
+   "source-layer": "enc",
+   "minzoom": 9,
+   "filter": [
+    "all",
+    [
+     "in",
+     [
+      "get",
+      "objl"
+     ],
+     [
+      "literal",
+      [
+       "COALNE",
+       "SLCONS"
+      ]
+     ]
+    ],
+    [
+     "in",
+     [
+      "geometry-type"
+     ],
+     [
+      "literal",
+      [
+       "LineString",
+       "MultiLineString",
+       "Polygon",
+       "MultiPolygon"
+      ]
+     ]
+    ]
+   ],
+   "paint": {
+    "line-color": "#3E3E3E",
+    "line-width": 1.2
+   }
+  },
+  {
+   "id": "b4-regulatory",
+   "type": "line",
+   "source": "enc-b4",
+   "source-layer": "enc",
+   "minzoom": 9,
+   "filter": [
+    "all",
+    [
+     "in",
+     [
+      "get",
+      "objl"
+     ],
+     [
+      "literal",
+      [
+       "RESARE",
+       "CTNARE",
+       "MIPARE",
+       "ACHARE",
+       "DMPGRD",
+       "PRCARE",
+       "CBLARE",
+       "PIPARE"
+      ]
+     ]
+    ],
+    [
+     "in",
+     [
+      "geometry-type"
+     ],
+     [
+      "literal",
+      [
+       "LineString",
+       "MultiLineString",
+       "Polygon",
+       "MultiPolygon"
+      ]
+     ]
+    ]
+   ],
+   "paint": {
+    "line-color": "#AD3AAD",
+    "line-width": 1.2,
+    "line-opacity": 0.8
+   }
+  },
+  {
+   "id": "b4-cables",
+   "type": "line",
+   "source": "enc-b4",
+   "source-layer": "enc",
+   "minzoom": 9,
+   "filter": [
+    "all",
+    [
+     "in",
+     [
+      "get",
+      "objl"
+     ],
+     [
+      "literal",
+      [
+       "CBLSUB",
+       "CBLOHD",
+       "PIPSOL"
+      ]
+     ]
+    ],
+    [
+     "in",
+     [
+      "geometry-type"
+     ],
+     [
+      "literal",
+      [
+       "LineString",
+       "MultiLineString",
+       "Polygon",
+       "MultiPolygon"
+      ]
+     ]
+    ]
+   ],
+   "paint": {
+    "line-color": "#AD3AAD",
+    "line-width": 1.0
+   }
+  },
+  {
+   "id": "b4-danger-area",
+   "type": "line",
+   "source": "enc-b4",
+   "source-layer": "enc",
+   "minzoom": 9,
+   "filter": [
+    "all",
+    [
+     "in",
+     [
+      "get",
+      "objl"
+     ],
+     [
+      "literal",
+      [
+       "WRECKS",
+       "OBSTRN",
+       "UWTROC"
+      ]
+     ]
+    ],
+    [
+     "in",
+     [
+      "geometry-type"
+     ],
+     [
+      "literal",
+      [
+       "Polygon",
+       "MultiPolygon"
+      ]
+     ]
+    ]
+   ],
+   "paint": {
+    "line-color": "#212121",
+    "line-width": 1.2
+   }
+  },
+  {
+   "id": "b4-soundg-z11",
+   "type": "symbol",
+   "source": "enc-b4",
+   "source-layer": "enc",
+   "minzoom": 11,
+   "filter": [
+    "all",
+    [
+     "in",
+     [
+      "get",
+      "objl"
+     ],
+     [
+      "literal",
+      [
+       "SOUNDG"
+      ]
+     ]
+    ],
+    [
+     "==",
+     [
+      "get",
+      "minz"
+     ],
+     11
+    ]
+   ],
+   "paint": {
+    "text-color": "#2F5475"
+   },
+   "layout": {
+    "text-field": [
+     "get",
+     "lbl"
+    ],
+    "text-font": [
+     "Inter-Regular"
+    ],
+    "text-size": 11,
+    "text-allow-overlap": true,
+    "text-ignore-placement": true
+   }
+  },
+  {
+   "id": "b4-soundg-z12",
+   "type": "symbol",
+   "source": "enc-b4",
+   "source-layer": "enc",
+   "minzoom": 12,
+   "filter": [
+    "all",
+    [
+     "in",
+     [
+      "get",
+      "objl"
+     ],
+     [
+      "literal",
+      [
+       "SOUNDG"
+      ]
+     ]
+    ],
+    [
+     "==",
+     [
+      "get",
+      "minz"
+     ],
+     12
+    ]
+   ],
+   "paint": {
+    "text-color": "#2F5475"
+   },
+   "layout": {
+    "text-field": [
+     "get",
+     "lbl"
+    ],
+    "text-font": [
+     "Inter-Regular"
+    ],
+    "text-size": 11,
+    "text-allow-overlap": true,
+    "text-ignore-placement": true
+   }
+  },
+  {
+   "id": "b4-depcnt-label",
+   "type": "symbol",
+   "source": "enc-b4",
+   "source-layer": "enc",
+   "minzoom": 9,
+   "filter": [
+    "all",
+    [
+     "in",
+     [
+      "get",
+      "objl"
+     ],
+     [
+      "literal",
+      [
+       "DEPCNT"
+      ]
+     ]
+    ],
+    [
+     "in",
+     [
+      "geometry-type"
+     ],
+     [
+      "literal",
+      [
+       "LineString",
+       "MultiLineString",
+       "Polygon",
+       "MultiPolygon"
+      ]
+     ]
+    ]
+   ],
+   "paint": {
+    "text-color": "#4F6F88",
+    "text-halo-color": "#FFFFFF",
+    "text-halo-width": 1
+   },
+   "layout": {
+    "text-field": [
+     "get",
+     "lbl"
+    ],
+    "text-font": [
+     "Inter-Regular"
+    ],
+    "text-size": 10,
+    "symbol-placement": "line"
+   }
+  },
+  {
+   "id": "b4-dangers",
+   "type": "symbol",
+   "source": "enc-b4",
+   "source-layer": "enc",
+   "minzoom": 9,
+   "filter": [
+    "all",
+    [
+     "in",
+     [
+      "get",
+      "objl"
+     ],
+     [
+      "literal",
+      [
+       "WRECKS",
+       "OBSTRN",
+       "UWTROC"
+      ]
+     ]
+    ],
+    [
+     "in",
+     [
+      "geometry-type"
+     ],
+     [
+      "literal",
+      [
+       "Point",
+       "MultiPoint"
+      ]
+     ]
+    ]
+   ],
+   "paint": {
+    "icon-color": "#212121",
+    "icon-halo-color": "#FFFFFF",
+    "icon-halo-width": 1.5,
+    "text-color": "#212121",
+    "text-halo-color": "#FFFFFF",
+    "text-halo-width": 1
+   },
+   "layout": {
+    "icon-allow-overlap": true,
+    "icon-ignore-placement": true,
+    "icon-size": 0.9,
+    "icon-image": [
+     "match",
+     [
+      "get",
+      "objl"
+     ],
+     "WRECKS",
+     "wreck",
+     "UWTROC",
+     "cross",
+     "ring"
+    ],
+    "text-field": [
+     "get",
+     "lbl"
+    ],
+    "text-font": [
+     "Inter-SemiBold"
+    ],
+    "text-size": 10,
+    "text-offset": [
+     0,
+     1.1
+    ],
+    "text-optional": true
+   }
+  },
+  {
+   "id": "b4-lights",
+   "type": "symbol",
+   "source": "enc-b4",
+   "source-layer": "enc",
+   "minzoom": 9,
+   "filter": [
+    "all",
+    [
+     "in",
+     [
+      "get",
+      "objl"
+     ],
+     [
+      "literal",
+      [
+       "LIGHTS"
+      ]
+     ]
+    ],
+    [
+     "in",
+     [
+      "geometry-type"
+     ],
+     [
+      "literal",
+      [
+       "Point",
+       "MultiPoint"
+      ]
+     ]
+    ]
+   ],
+   "paint": {
+    "icon-color": [
+     "match",
+     [
+      "get",
+      "col"
+     ],
+     3,
+     "#C62828",
+     4,
+     "#2E7D32",
+     "#D98E04"
+    ],
+    "icon-halo-color": "#FFFFFF",
+    "icon-halo-width": 1
+   },
+   "layout": {
+    "icon-allow-overlap": true,
+    "icon-ignore-placement": true,
+    "icon-size": 0.9,
+    "icon-image": "flare",
+    "icon-anchor": "bottom-left"
+   }
+  },
+  {
+   "id": "b4-buoys",
+   "type": "symbol",
+   "source": "enc-b4",
+   "source-layer": "enc",
+   "minzoom": 9,
+   "filter": [
+    "all",
+    [
+     "in",
+     [
+      "get",
+      "objl"
+     ],
+     [
+      "literal",
+      [
+       "BOYLAT",
+       "BOYCAR",
+       "BOYISD",
+       "BOYSAW",
+       "BOYSPP"
+      ]
+     ]
+    ],
+    [
+     "in",
+     [
+      "geometry-type"
+     ],
+     [
+      "literal",
+      [
+       "Point",
+       "MultiPoint"
+      ]
+     ]
+    ]
+   ],
+   "paint": {
+    "icon-color": [
+     "match",
+     [
+      "get",
+      "col"
+     ],
+     1,
+     "#FAFAFA",
+     2,
+     "#212121",
+     3,
+     "#C62828",
+     4,
+     "#2E7D32",
+     6,
+     "#E0A800",
+     "#7B1FA2"
+    ],
+    "icon-halo-color": "#424242",
+    "icon-halo-width": 1,
+    "text-color": "#212121",
+    "text-halo-color": "#FFFFFF",
+    "text-halo-width": 1
+   },
+   "layout": {
+    "icon-allow-overlap": true,
+    "icon-ignore-placement": true,
+    "icon-size": 0.9,
+    "icon-image": [
+     "match",
+     [
+      "get",
+      "shp"
+     ],
+     1,
+     "tri",
+     2,
+     "square",
+     3,
+     "circle",
+     4,
+     "pillar",
+     5,
+     "pillar",
+     "circle"
+    ],
+    "text-field": [
+     "get",
+     "nm"
+    ],
+    "text-font": [
+     "Inter-Regular"
+    ],
+    "text-size": 10,
+    "text-offset": [
+     0,
+     1.2
+    ],
+    "text-optional": true
+   }
+  },
+  {
+   "id": "b4-beacons",
+   "type": "symbol",
+   "source": "enc-b4",
+   "source-layer": "enc",
+   "minzoom": 9,
+   "filter": [
+    "all",
+    [
+     "in",
+     [
+      "get",
+      "objl"
+     ],
+     [
+      "literal",
+      [
+       "BCNLAT",
+       "BCNCAR",
+       "BCNISD",
+       "BCNSAW",
+       "BCNSPP",
+       "DAYMAR"
+      ]
+     ]
+    ],
+    [
+     "in",
+     [
+      "geometry-type"
+     ],
+     [
+      "literal",
+      [
+       "Point",
+       "MultiPoint"
+      ]
+     ]
+    ]
+   ],
+   "paint": {
+    "icon-color": [
+     "match",
+     [
+      "get",
+      "col"
+     ],
+     1,
+     "#FAFAFA",
+     2,
+     "#212121",
+     3,
+     "#C62828",
+     4,
+     "#2E7D32",
+     6,
+     "#E0A800",
+     "#7B1FA2"
+    ],
+    "icon-halo-color": "#424242",
+    "icon-halo-width": 1
+   },
+   "layout": {
+    "icon-allow-overlap": true,
+    "icon-ignore-placement": true,
+    "icon-size": 0.9,
+    "icon-image": "diamond"
+   }
+  },
+  {
+   "id": "b4-names",
+   "type": "symbol",
+   "source": "enc-b4",
+   "source-layer": "enc",
+   "minzoom": 9,
+   "filter": [
+    "all",
+    [
+     "in",
+     [
+      "get",
+      "objl"
+     ],
+     [
+      "literal",
+      [
+       "SEAARE",
+       "LNDRGN"
+      ]
+     ]
+    ]
+   ],
+   "paint": {
+    "text-color": "#5A5A5A",
+    "text-halo-color": "#FFFFFF",
+    "text-halo-width": 1
+   },
+   "layout": {
+    "text-field": [
+     "get",
+     "nm"
+    ],
+    "text-font": [
+     "Inter-SemiBold"
+    ],
+    "text-size": 12
+   }
+  },
+  {
+   "id": "b5-depth",
+   "type": "fill",
+   "source": "enc-b5",
+   "source-layer": "enc",
+   "minzoom": 11,
+   "filter": [
+    "all",
+    [
+     "in",
+     [
+      "get",
+      "objl"
+     ],
+     [
+      "literal",
+      [
+       "DEPARE",
+       "DRGARE"
+      ]
+     ]
+    ],
+    [
+     "in",
+     [
+      "geometry-type"
+     ],
+     [
+      "literal",
+      [
+       "Polygon",
+       "MultiPolygon"
+      ]
+     ]
+    ]
+   ],
+   "paint": {
+    "fill-color": [
+     "case",
+     [
+      "==",
+      [
+       "get",
+       "d1"
+      ],
+      -9999
+     ],
+     "#D6D6D6",
+     [
+      "<",
+      [
+       "get",
+       "d1"
+      ],
+      0
+     ],
+     "#B9CFA4",
+     [
+      "<",
+      [
+       "get",
+       "d1"
+      ],
+      2
+     ],
+     "#8FC1E3",
+     [
+      "<",
+      [
+       "get",
+       "d1"
+      ],
+      5
+     ],
+     "#B5D7EE",
+     [
+      "<",
+      [
+       "get",
+       "d1"
+      ],
+      10
+     ],
+     "#D5E8F5",
+     "#F2F8FC"
+    ]
+   }
+  },
+  {
+   "id": "b5-unsurveyed",
+   "type": "fill",
+   "source": "enc-b5",
+   "source-layer": "enc",
+   "minzoom": 11,
+   "filter": [
+    "all",
+    [
+     "in",
+     [
+      "get",
+      "objl"
+     ],
+     [
+      "literal",
+      [
+       "UNSARE"
+      ]
+     ]
+    ],
+    [
+     "in",
+     [
+      "geometry-type"
+     ],
+     [
+      "literal",
+      [
+       "Polygon",
+       "MultiPolygon"
+      ]
+     ]
+    ]
+   ],
+   "paint": {
+    "fill-color": "#D6D6D6"
+   }
+  },
+  {
+   "id": "b5-land",
+   "type": "fill",
+   "source": "enc-b5",
+   "source-layer": "enc",
+   "minzoom": 11,
+   "filter": [
+    "all",
+    [
+     "in",
+     [
+      "get",
+      "objl"
+     ],
+     [
+      "literal",
+      [
+       "LNDARE"
+      ]
+     ]
+    ],
+    [
+     "in",
+     [
+      "geometry-type"
+     ],
+     [
+      "literal",
+      [
+       "Polygon",
+       "MultiPolygon"
+      ]
+     ]
+    ]
+   ],
+   "paint": {
+    "fill-color": "#E6D9AE"
+   }
+  },
+  {
+   "id": "b5-depcnt",
+   "type": "line",
+   "source": "enc-b5",
+   "source-layer": "enc",
+   "minzoom": 11,
+   "filter": [
+    "all",
+    [
+     "in",
+     [
+      "get",
+      "objl"
+     ],
+     [
+      "literal",
+      [
+       "DEPCNT"
+      ]
+     ]
+    ],
+    [
+     "in",
+     [
+      "geometry-type"
+     ],
+     [
+      "literal",
+      [
+       "LineString",
+       "MultiLineString",
+       "Polygon",
+       "MultiPolygon"
+      ]
+     ]
+    ]
+   ],
+   "paint": {
+    "line-color": "#6B8CA6",
+    "line-width": 0.7
+   }
+  },
+  {
+   "id": "b5-shore",
+   "type": "line",
+   "source": "enc-b5",
+   "source-layer": "enc",
+   "minzoom": 11,
+   "filter": [
+    "all",
+    [
+     "in",
+     [
+      "get",
+      "objl"
+     ],
+     [
+      "literal",
+      [
+       "COALNE",
+       "SLCONS"
+      ]
+     ]
+    ],
+    [
+     "in",
+     [
+      "geometry-type"
+     ],
+     [
+      "literal",
+      [
+       "LineString",
+       "MultiLineString",
+       "Polygon",
+       "MultiPolygon"
+      ]
+     ]
+    ]
+   ],
+   "paint": {
+    "line-color": "#3E3E3E",
+    "line-width": 1.2
+   }
+  },
+  {
+   "id": "b5-regulatory",
+   "type": "line",
+   "source": "enc-b5",
+   "source-layer": "enc",
+   "minzoom": 11,
+   "filter": [
+    "all",
+    [
+     "in",
+     [
+      "get",
+      "objl"
+     ],
+     [
+      "literal",
+      [
+       "RESARE",
+       "CTNARE",
+       "MIPARE",
+       "ACHARE",
+       "DMPGRD",
+       "PRCARE",
+       "CBLARE",
+       "PIPARE"
+      ]
+     ]
+    ],
+    [
+     "in",
+     [
+      "geometry-type"
+     ],
+     [
+      "literal",
+      [
+       "LineString",
+       "MultiLineString",
+       "Polygon",
+       "MultiPolygon"
+      ]
+     ]
+    ]
+   ],
+   "paint": {
+    "line-color": "#AD3AAD",
+    "line-width": 1.2,
+    "line-opacity": 0.8
+   }
+  },
+  {
+   "id": "b5-cables",
+   "type": "line",
+   "source": "enc-b5",
+   "source-layer": "enc",
+   "minzoom": 11,
+   "filter": [
+    "all",
+    [
+     "in",
+     [
+      "get",
+      "objl"
+     ],
+     [
+      "literal",
+      [
+       "CBLSUB",
+       "CBLOHD",
+       "PIPSOL"
+      ]
+     ]
+    ],
+    [
+     "in",
+     [
+      "geometry-type"
+     ],
+     [
+      "literal",
+      [
+       "LineString",
+       "MultiLineString",
+       "Polygon",
+       "MultiPolygon"
+      ]
+     ]
+    ]
+   ],
+   "paint": {
+    "line-color": "#AD3AAD",
+    "line-width": 1.0
+   }
+  },
+  {
+   "id": "b5-danger-area",
+   "type": "line",
+   "source": "enc-b5",
+   "source-layer": "enc",
+   "minzoom": 11,
+   "filter": [
+    "all",
+    [
+     "in",
+     [
+      "get",
+      "objl"
+     ],
+     [
+      "literal",
+      [
+       "WRECKS",
+       "OBSTRN",
+       "UWTROC"
+      ]
+     ]
+    ],
+    [
+     "in",
+     [
+      "geometry-type"
+     ],
+     [
+      "literal",
+      [
+       "Polygon",
+       "MultiPolygon"
+      ]
+     ]
+    ]
+   ],
+   "paint": {
+    "line-color": "#212121",
+    "line-width": 1.2
+   }
+  },
+  {
+   "id": "b5-soundg-z13",
+   "type": "symbol",
+   "source": "enc-b5",
+   "source-layer": "enc",
+   "minzoom": 13,
+   "filter": [
+    "all",
+    [
+     "in",
+     [
+      "get",
+      "objl"
+     ],
+     [
+      "literal",
+      [
+       "SOUNDG"
+      ]
+     ]
+    ],
+    [
+     "==",
+     [
+      "get",
+      "minz"
+     ],
+     13
+    ]
+   ],
+   "paint": {
+    "text-color": "#2F5475"
+   },
+   "layout": {
+    "text-field": [
+     "get",
+     "lbl"
+    ],
+    "text-font": [
+     "Inter-Regular"
+    ],
+    "text-size": 11,
+    "text-allow-overlap": true,
+    "text-ignore-placement": true
+   }
+  },
+  {
+   "id": "b5-soundg-z14",
+   "type": "symbol",
+   "source": "enc-b5",
+   "source-layer": "enc",
+   "minzoom": 14,
+   "filter": [
+    "all",
+    [
+     "in",
+     [
+      "get",
+      "objl"
+     ],
+     [
+      "literal",
+      [
+       "SOUNDG"
+      ]
+     ]
+    ],
+    [
+     "==",
+     [
+      "get",
+      "minz"
+     ],
+     14
+    ]
+   ],
+   "paint": {
+    "text-color": "#2F5475"
+   },
+   "layout": {
+    "text-field": [
+     "get",
+     "lbl"
+    ],
+    "text-font": [
+     "Inter-Regular"
+    ],
+    "text-size": 11,
+    "text-allow-overlap": true,
+    "text-ignore-placement": true
+   }
+  },
+  {
+   "id": "b5-depcnt-label",
+   "type": "symbol",
+   "source": "enc-b5",
+   "source-layer": "enc",
+   "minzoom": 11,
+   "filter": [
+    "all",
+    [
+     "in",
+     [
+      "get",
+      "objl"
+     ],
+     [
+      "literal",
+      [
+       "DEPCNT"
+      ]
+     ]
+    ],
+    [
+     "in",
+     [
+      "geometry-type"
+     ],
+     [
+      "literal",
+      [
+       "LineString",
+       "MultiLineString",
+       "Polygon",
+       "MultiPolygon"
+      ]
+     ]
+    ]
+   ],
+   "paint": {
+    "text-color": "#4F6F88",
+    "text-halo-color": "#FFFFFF",
+    "text-halo-width": 1
+   },
+   "layout": {
+    "text-field": [
+     "get",
+     "lbl"
+    ],
+    "text-font": [
+     "Inter-Regular"
+    ],
+    "text-size": 10,
+    "symbol-placement": "line"
+   }
+  },
+  {
+   "id": "b5-dangers",
+   "type": "symbol",
+   "source": "enc-b5",
+   "source-layer": "enc",
+   "minzoom": 11,
+   "filter": [
+    "all",
+    [
+     "in",
+     [
+      "get",
+      "objl"
+     ],
+     [
+      "literal",
+      [
+       "WRECKS",
+       "OBSTRN",
+       "UWTROC"
+      ]
+     ]
+    ],
+    [
+     "in",
+     [
+      "geometry-type"
+     ],
+     [
+      "literal",
+      [
+       "Point",
+       "MultiPoint"
+      ]
+     ]
+    ]
+   ],
+   "paint": {
+    "icon-color": "#212121",
+    "icon-halo-color": "#FFFFFF",
+    "icon-halo-width": 1.5,
+    "text-color": "#212121",
+    "text-halo-color": "#FFFFFF",
+    "text-halo-width": 1
+   },
+   "layout": {
+    "icon-allow-overlap": true,
+    "icon-ignore-placement": true,
+    "icon-size": 0.9,
+    "icon-image": [
+     "match",
+     [
+      "get",
+      "objl"
+     ],
+     "WRECKS",
+     "wreck",
+     "UWTROC",
+     "cross",
+     "ring"
+    ],
+    "text-field": [
+     "get",
+     "lbl"
+    ],
+    "text-font": [
+     "Inter-SemiBold"
+    ],
+    "text-size": 10,
+    "text-offset": [
+     0,
+     1.1
+    ],
+    "text-optional": true
+   }
+  },
+  {
+   "id": "b5-lights",
+   "type": "symbol",
+   "source": "enc-b5",
+   "source-layer": "enc",
+   "minzoom": 11,
+   "filter": [
+    "all",
+    [
+     "in",
+     [
+      "get",
+      "objl"
+     ],
+     [
+      "literal",
+      [
+       "LIGHTS"
+      ]
+     ]
+    ],
+    [
+     "in",
+     [
+      "geometry-type"
+     ],
+     [
+      "literal",
+      [
+       "Point",
+       "MultiPoint"
+      ]
+     ]
+    ]
+   ],
+   "paint": {
+    "icon-color": [
+     "match",
+     [
+      "get",
+      "col"
+     ],
+     3,
+     "#C62828",
+     4,
+     "#2E7D32",
+     "#D98E04"
+    ],
+    "icon-halo-color": "#FFFFFF",
+    "icon-halo-width": 1
+   },
+   "layout": {
+    "icon-allow-overlap": true,
+    "icon-ignore-placement": true,
+    "icon-size": 0.9,
+    "icon-image": "flare",
+    "icon-anchor": "bottom-left"
+   }
+  },
+  {
+   "id": "b5-buoys",
+   "type": "symbol",
+   "source": "enc-b5",
+   "source-layer": "enc",
+   "minzoom": 11,
+   "filter": [
+    "all",
+    [
+     "in",
+     [
+      "get",
+      "objl"
+     ],
+     [
+      "literal",
+      [
+       "BOYLAT",
+       "BOYCAR",
+       "BOYISD",
+       "BOYSAW",
+       "BOYSPP"
+      ]
+     ]
+    ],
+    [
+     "in",
+     [
+      "geometry-type"
+     ],
+     [
+      "literal",
+      [
+       "Point",
+       "MultiPoint"
+      ]
+     ]
+    ]
+   ],
+   "paint": {
+    "icon-color": [
+     "match",
+     [
+      "get",
+      "col"
+     ],
+     1,
+     "#FAFAFA",
+     2,
+     "#212121",
+     3,
+     "#C62828",
+     4,
+     "#2E7D32",
+     6,
+     "#E0A800",
+     "#7B1FA2"
+    ],
+    "icon-halo-color": "#424242",
+    "icon-halo-width": 1,
+    "text-color": "#212121",
+    "text-halo-color": "#FFFFFF",
+    "text-halo-width": 1
+   },
+   "layout": {
+    "icon-allow-overlap": true,
+    "icon-ignore-placement": true,
+    "icon-size": 0.9,
+    "icon-image": [
+     "match",
+     [
+      "get",
+      "shp"
+     ],
+     1,
+     "tri",
+     2,
+     "square",
+     3,
+     "circle",
+     4,
+     "pillar",
+     5,
+     "pillar",
+     "circle"
+    ],
+    "text-field": [
+     "get",
+     "nm"
+    ],
+    "text-font": [
+     "Inter-Regular"
+    ],
+    "text-size": 10,
+    "text-offset": [
+     0,
+     1.2
+    ],
+    "text-optional": true
+   }
+  },
+  {
+   "id": "b5-beacons",
+   "type": "symbol",
+   "source": "enc-b5",
+   "source-layer": "enc",
+   "minzoom": 11,
+   "filter": [
+    "all",
+    [
+     "in",
+     [
+      "get",
+      "objl"
+     ],
+     [
+      "literal",
+      [
+       "BCNLAT",
+       "BCNCAR",
+       "BCNISD",
+       "BCNSAW",
+       "BCNSPP",
+       "DAYMAR"
+      ]
+     ]
+    ],
+    [
+     "in",
+     [
+      "geometry-type"
+     ],
+     [
+      "literal",
+      [
+       "Point",
+       "MultiPoint"
+      ]
+     ]
+    ]
+   ],
+   "paint": {
+    "icon-color": [
+     "match",
+     [
+      "get",
+      "col"
+     ],
+     1,
+     "#FAFAFA",
+     2,
+     "#212121",
+     3,
+     "#C62828",
+     4,
+     "#2E7D32",
+     6,
+     "#E0A800",
+     "#7B1FA2"
+    ],
+    "icon-halo-color": "#424242",
+    "icon-halo-width": 1
+   },
+   "layout": {
+    "icon-allow-overlap": true,
+    "icon-ignore-placement": true,
+    "icon-size": 0.9,
+    "icon-image": "diamond"
+   }
+  },
+  {
+   "id": "b5-names",
+   "type": "symbol",
+   "source": "enc-b5",
+   "source-layer": "enc",
+   "minzoom": 11,
+   "filter": [
+    "all",
+    [
+     "in",
+     [
+      "get",
+      "objl"
+     ],
+     [
+      "literal",
+      [
+       "SEAARE",
+       "LNDRGN"
+      ]
+     ]
+    ]
+   ],
+   "paint": {
+    "text-color": "#5A5A5A",
+    "text-halo-color": "#FFFFFF",
+    "text-halo-width": 1
+   },
+   "layout": {
+    "text-field": [
+     "get",
+     "nm"
+    ],
+    "text-font": [
+     "Inter-SemiBold"
+    ],
+    "text-size": 12
+   }
+  }
+ ]
+}

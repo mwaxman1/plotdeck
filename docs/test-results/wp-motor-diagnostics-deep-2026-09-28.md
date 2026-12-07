@@ -1,0 +1,37 @@
+# Android motor transport diagnostics, read-only and deeper (2026-09-28)
+
+**Scope:** plan slice 19 (`docs/build/12-slice-plan-2026-09-28.md`). This slice only decodes and observes. It adds no output stream, byte sender, pairing, motor authority, cloud motor endpoint, prop toggle or stop. The eight audited button identities appear only as capture-replay data in `src/motor/motorState.ts`. The decoder and observer never name them. `evidence/` was read (hashes, tap log) and not modified. `tools/ipilot_drive.py` was not run.
+
+## Built
+
+| Feature | Files | Tests | Status |
+|---|---|---|---|
+| Stream framing decoder for `50 <type> <len:le16> <body>` frames. It reassembles frames split across chunks and separates frames coalesced into one chunk. It accepts only the four motor→phone shapes seen in the audited captures (`0x02`/1, `0x03`/20, `0x04`/128, `0x05`/16). A bad start byte, an unobserved type (including the phone-sent `0x01`) or a length that disagrees with the audited shape produces a typed `FrameDecodeError` (`bad-magic`, `unobserved-type`, `malformed-length`). After an error the stream stays desynced until the next epoch; the decoder does not guess a resync point. Identical repeats are flagged `identicalToPrevious`, and `sequence` is always `'unknown'`, because received frames have no known sequence field. Bodies are never interpreted. | `apps/mobile/src/motor/frames.ts` | `motor-frames.test.ts` › stream framing decoder (6 tests: byte-by-byte split, coalesced + trailing partial, repeats surfaced, malformed length + desync latch, bad magic / unobserved type, shape table equals `protocol-profile.json` `rcvd` shapes) | PASS (unit) |
+| Typed read-only observations: a state machine over `disconnected → connecting → connected-read-only → teardown → disconnected` fed by native events. Events for any device other than the operator-selected address are dropped as `wrong-device`. Events from an older epoch are dropped as `stale-epoch`. A chunk or phase from an epoch that was never announced by `connecting` is dropped as `unannounced-epoch`. Bytes outside a connection are dropped as `not-connected`, and illegal transitions as `invalid-transition`. Every drop is counted. A new epoch gets a fresh decoder, so a half frame left by the old epoch cannot leak into the new one. Each teardown records its reason. | `apps/mobile/src/motor/observations.ts` | `motor-frames.test.ts` › diagnostic session observations (4 tests: wrong device, stale epoch across reconnect, canceled connect + transitions, decode error summary) | PASS (unit) |
+| Capture replay panel relabelled **"CAPTURE REPLAY — not live bytes"**. It still shows what the vendor app sent in the audited capture. New drift guards check that the profile's tap-log hash equals `sha256(evidence/tap_log.jsonl)` and that the replay run labels equal the `map`/`verify` taps of the tap log, in capture order. These add to the existing guards against `protocol-profile.json` and `verification-report.json`. | `apps/mobile/app/boat/motor.tsx`, `src/motor/motorState.ts` (unchanged data) | `motor-frames.test.ts` › capture replay is tied to the evidence files (2 tests), `motor.test.ts` (existing) | PASS (unit) |
+| Motor screen shows the observed session: epoch and phase, frames decoded by type, identical repeats, a decode error ("Stream stopped"), teardown reason and drop counts. It also shows a **Cancel diagnostic connect** button while connecting and a Disconnect button while connected. Per device it shows the cached SDP facts: device type, class of device, bond state, and service count vs the audited set. | `apps/mobile/app/boat/motor.tsx` | typecheck only; no render test | typecheck PASS; on-device NOT RUN |
+| Kotlin module, deeper session state, still with no writer. It emits `onDiagnosticEvent` (`phase` and `chunk` only, each tagged with epoch and address). Received bytes are forwarded uninterpreted from `inputStream.read`. `disconnect()` also cancels a connect that is blocked in `BluetoothSocket.connect()`, with reason `operator canceled connect`. A single `endSession` guard makes teardown happen once per epoch with a named reason: operator disconnected, operator canceled connect, app backgrounded, module destroyed, remote closed the stream, `read failed: <Exception>`, `connect failed: <Exception>`. `inspect()` adds `serviceSource: cached-sdp`, `auditedServices`, `deviceType`, `classOfDevice` and `bondState`. It makes no fresh SDP query, no bond and no server socket. iOS is untouched. | `apps/mobile/modules/plotdeck-motor-diagnostics/android/…/PlotdeckMotorDiagnosticsModule.kt`, `…/index.ts` | `motor-diagnostics.test.ts` (existing no-writer guard + 4 new tests: JS wrapper export allowlist, event kinds limited to phase/chunk with epoch+address, teardown reasons + once-per-epoch guard, no pairing/fresh-SDP/server socket) | PASS (source guards); compile: see below |
+| Boundary extension to the new files. `frames.ts` and `observations.ts` have exact export allowlists. Neither may contain a writer, `OutputStream`, `send…`, `encode…(`, bond/pair/connect calls, or any of the eight identity codes. The decoder rejects type `0x01`. | `apps/mobile/test/motor.test.ts` | 3 new tests | PASS |
+
+## Commands and results
+
+| Command | Result |
+|---|---|
+| `npm run typecheck` (repo root) | PASS, exit 0 |
+| `npm test` (repo root) | PASS: 501 tests in 40 files (482 before this slice), including the five-tab pin in `routes.test.ts` |
+| `python3 -m unittest discover -s tests -p 'test_*.py'` | PASS: 52/52 |
+| Guard mutation run: 18 temporary mutations, each restored afterwards, running `motor`, `motor-diagnostics` and `motor-frames` tests | 18/18 killed: length check, split reassembly, coalesced split, desync latch, repeat surfacing, shape drift / phone-sent type, magic byte, wrong device, stale epoch, per-epoch decoder reset, not-connected drop, transition table, replay order vs evidence tap log, Kotlin output stream, Kotlin fresh SDP query, Kotlin cancel reason, JS wrapper sender export, decode-module export allowlist |
+| `APP_ENV=preview-sim npx expo prebuild --platform android --no-install` then `./gradlew :plotdeck-motor-diagnostics:compileDebugKotlin --no-daemon --max-workers=2` (local) | PASS: `:plotdeck-motor-diagnostics:compileDebugKotlin` BUILD SUCCESSFUL, exit 0. This is a local compile, not the CI `android-native` job |
+| `git diff --check` | PASS |
+
+## NOT RUN
+
+- **S22 non-actuating session with the i-Pilot** (supervised device gate): prop confirmed OFF, the manufacturer remote in hand as the only authority, inspect → connect read-only → observe frames by type → cancel/disconnect → reconnect (new epoch) → background the app (teardown reason). **NOT RUN.** Whether real chunks match the audited shapes on a live socket is unverified. A live `malformed-length` or `unobserved-type` result would be a finding, not a bug to paper over.
+- APK build/install and the motor screen on S22 or iPhone: **NOT RUN**.
+- GitHub Actions CI, including the `android-native` job: **NOT RUN** (account billing cycle limit, resets Oct 1). CI is **not** reported green.
+
+## Limits
+
+- Service UUIDs come from the SDP record Android cached at bonding. A fresh SDP query (`fetchUuidsWithSdp`) was left out on purpose to keep inspection passive.
+- The shape table is exactly what three captures showed. A motor firmware that sends other shapes will stop the decoder for that epoch, by design.
+- The native `status()` snapshot goes from connected straight to `disconnected`. The `teardown` phase exists only in the event stream.

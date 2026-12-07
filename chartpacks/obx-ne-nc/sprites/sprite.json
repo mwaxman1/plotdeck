@@ -1,0 +1,74 @@
+{
+ "tri": {
+  "x": 0,
+  "y": 0,
+  "width": 24,
+  "height": 24,
+  "pixelRatio": 1,
+  "sdf": true
+ },
+ "square": {
+  "x": 24,
+  "y": 0,
+  "width": 24,
+  "height": 24,
+  "pixelRatio": 1,
+  "sdf": true
+ },
+ "circle": {
+  "x": 48,
+  "y": 0,
+  "width": 24,
+  "height": 24,
+  "pixelRatio": 1,
+  "sdf": true
+ },
+ "pillar": {
+  "x": 72,
+  "y": 0,
+  "width": 24,
+  "height": 24,
+  "pixelRatio": 1,
+  "sdf": true
+ },
+ "diamond": {
+  "x": 96,
+  "y": 0,
+  "width": 24,
+  "height": 24,
+  "pixelRatio": 1,
+  "sdf": true
+ },
+ "flare": {
+  "x": 120,
+  "y": 0,
+  "width": 24,
+  "height": 24,
+  "pixelRatio": 1,
+  "sdf": true
+ },
+ "wreck": {
+  "x": 144,
+  "y": 0,
+  "width": 24,
+  "height": 24,
+  "pixelRatio": 1,
+  "sdf": true
+ },
+ "ring": {
+  "x": 168,
+  "y": 0,
+  "width": 24,
+  "height": 24,
+  "pixelRatio": 1,
+  "sdf": true
+ },
+ "cross": {
+  "x": 192,
+  "y": 0,
+  "width": 24,
+  "height": 24,
+  "pixelRatio": 1,
+  "sdf": true
+ }
+}

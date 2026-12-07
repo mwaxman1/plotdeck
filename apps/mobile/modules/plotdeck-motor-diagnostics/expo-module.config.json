@@ -1,0 +1,10 @@
+{
+  "platforms": ["android", "apple"],
+  "android": {
+    "modules": ["app.plotdeck.motor.PlotdeckMotorDiagnosticsModule"]
+  },
+  "apple": {
+    "modules": ["PlotdeckMotorDiagnosticsModule"]
+  }
+}
+

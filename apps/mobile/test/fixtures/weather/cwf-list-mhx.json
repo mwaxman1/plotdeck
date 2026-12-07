@@ -1,0 +1,35 @@
+{
+ "@context": {
+  "@version": "1.1",
+  "@vocab": "https://api.weather.gov/ontology#"
+ },
+ "@graph": [
+  {
+   "@id": "https://api.weather.gov/products/b278d1a5-bed2-4dcb-a176-d1d242def430",
+   "id": "b278d1a5-bed2-4dcb-a176-d1d242def430",
+   "wmoCollectiveId": "FZUS52",
+   "issuingOffice": "KMHX",
+   "issuanceTime": "2026-09-28T14:01:00+00:00",
+   "productCode": "CWF",
+   "productName": "Coastal Waters Forecast"
+  },
+  {
+   "@id": "https://api.weather.gov/products/51b5d70d-6d05-4cb2-8ea7-51475f4d2b43",
+   "id": "51b5d70d-6d05-4cb2-8ea7-51475f4d2b43",
+   "wmoCollectiveId": "FZUS52",
+   "issuingOffice": "KMHX",
+   "issuanceTime": "2026-09-28T07:15:00+00:00",
+   "productCode": "CWF",
+   "productName": "Coastal Waters Forecast"
+  },
+  {
+   "@id": "https://api.weather.gov/products/16e15705-3763-4d2d-ae83-a5466259ff00",
+   "id": "16e15705-3763-4d2d-ae83-a5466259ff00",
+   "wmoCollectiveId": "FZUS52",
+   "issuingOffice": "KMHX",
+   "issuanceTime": "2026-09-28T05:14:00+00:00",
+   "productCode": "CWF",
+   "productName": "Coastal Waters Forecast"
+  }
+ ]
+}

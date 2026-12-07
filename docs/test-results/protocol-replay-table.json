@@ -1,0 +1,88 @@
+{
+  "schema": "plotdeck-protocol-replay-table/1",
+  "source": "evidence/{ipilot,map,verify}.btsnoop (committed)",
+  "note": "challenge type=4 len=128 motor->phone ; response type=4 len=20 phone->motor. Pairs extracted in true capture order. Digest is NOT derived here - replayed verbatim. WARNING: all three captures begin at the same instant (1790168559780893 us) - they are one motor session recorded three times, not three independent sessions.",
+  "pairs": [
+    {
+      "challenge_hex": "41f24583270f1353d4a9cb687e690e51dbfb2228851e950123cb0cda106b3c7634ab97d99643cc596fd458dcb36341f9f48f32d5e5d113079420e37012b279f9826c88d97dff31bdb992d197afb94c3557beed10d754c3725483f8aa8766495682d53fe3e86abad6861424d086cfa52eb35fca21c06297dfb3e6917ec3df75a9",
+      "response_hex": "1b1d071ed59021bc2752c90f6987eff5ff01acc1",
+      "observed_in": [
+        "ipilot",
+        "map",
+        "verify"
+      ]
+    },
+    {
+      "challenge_hex": "f36ddd9bcbf1eb3a6bf7f1d19c7c589fbb13ce47e64f097ac9ebaf52fd6cf63a10cbc70347d2af9881e02ef788bdc299e6a2e92cd71069c70090223b883bcf0d6b6d50e09845931e942808e0ade6badcc72bc0595537fbdf414f947fe7060ecc7dc1cf388b50573daea88f0643723c40580b9ce4111d809df352ab19f467384b",
+      "response_hex": "0aa0e94b0e54400d9c8e984d0b517e513e536b1f",
+      "observed_in": [
+        "map",
+        "verify"
+      ]
+    },
+    {
+      "challenge_hex": "01ceccfb0f3d7df307e4c1b8779c6a8a55e586adad3a262cf29398eb684414d40d3d5bab32062bd1c99451f5664a92646d4c75b46b75c41041b7fe3836a9f714306c5cd90966a693073842a2c5833465f1f751e793018f8979f6783067344719c521a2f9d693c825572ca259415fca24b8a5e5761c28b55c2ecb00dbf374102d",
+      "response_hex": "7df95ea21ff9d3aba5a830c2fb44c81dfa821918",
+      "observed_in": [
+        "map",
+        "verify"
+      ]
+    },
+    {
+      "challenge_hex": "7f47cf6eb8ff1dc34a25d1ba9218fdc78c38f63982d64adc8b14a58f39523a652199e55e871bcca4681e7fd6866fff16299936e0e5264afd98142d77c5cf3dc6c7f486668fc96a59922eb0b3934251d179444e5d624e1a1d374211fdf3053ce21af9a0716648f5c712ccf89a6d0721e5d5de18dd404fbf35019c9a18f528ba37",
+      "response_hex": "d7cdedaa737c5174ed1a58999ca0b161c1061524",
+      "observed_in": [
+        "map",
+        "verify"
+      ]
+    },
+    {
+      "challenge_hex": "a3fe4256adc5d8b866341e72b01596e6fd37b1891d03195df624b89c8e993431591dcb33fd48c7754fb8e6676c40dee9f60c21e06f736f7c40d8165f99b7730390945201e17db024ffc1902fdfaa766135112a3a6e4db684ad894c5515fdbcf94154576bb55f25aa07717df0ae4ed60ac0b667f4ba367e261ae5b0b1307ef555",
+      "response_hex": "23ae7b496b7ca3f6aa744f0fef4506da1dd51403",
+      "observed_in": [
+        "map",
+        "verify"
+      ]
+    },
+    {
+      "challenge_hex": "71cb869e028184b57ce906bc69076ecfc55880c0169f4c77d953d6038e07f2a374e9d3665f93480d968ad4aa9a428ee595ee362112f3fce4bd96ae579dc0cceb2302b9c3ca868b120b31fcf1ccc7c3a399e37e05f10c3c099e8085f98ff37fd7fbcafbaac28537025b3d0591f774e4dd7e2fed7ca52b2dd444842c652c1bc8a1",
+      "response_hex": "2e1392f399ca0d2f13ae83e5a4712d30c8c2e228",
+      "observed_in": [
+        "map",
+        "verify"
+      ]
+    },
+    {
+      "challenge_hex": "d55cfe05b3dc5892a144e0eb8ff39290ce35b950bd64fabd1b03fec14bdcba2cb9eb77fc8dc7b1682abed720ea00e6fb1affe554cf33da63da804636890a4211013a4d5637c3abba010f8388cf0396318596cc76a9763580017bb44b46868a7b0377e533b5311ecbf6096350da22fa970fb8fca4a78f7bb4a2f4e9d548b60d00",
+      "response_hex": "266dbee69b89d4e1dd5fb05548e40c1a886e79f8",
+      "observed_in": [
+        "map",
+        "verify"
+      ]
+    },
+    {
+      "challenge_hex": "cb36a146e1fa1698c8f942f7bfbc10b113be0c9e3f413b1c9ffa504b3ad34fd79beefa3417dc855ce97e7eed1f367eaa3cbac51a4ef6a335c55309d1f8c96e9cd88d9cad7fa40455dd5d9c8337b75fd6eb80ba0ed41d8ba2bca3e49cfeb11e6ef548c502d7bae07422d6294eb0b55532cd70bf166614d6c8ea31a20e107844d6",
+      "response_hex": "1c10caa6a479945683ec2da7bdc96f8bfce92b98",
+      "observed_in": [
+        "map",
+        "verify"
+      ]
+    },
+    {
+      "challenge_hex": "55b0356a855f039096251ae224ec828bd41e87780271cb24977c34c82cb6a03e1d0bee5b790b40849d856e105891a9d8782f65e31f707509aabd7185b1f606b2c5f2e930f64fece7adf94e11d7479e8143d7a15a7432ebc69b8b4061b44d3f2d3055fa901e43c4d9e10b944acfc48b2480d55d37c3b7bce12eba05a285053228",
+      "response_hex": "5b40cbdab23b109713b2bc8065010a6f15880ae6",
+      "observed_in": [
+        "map",
+        "verify"
+      ]
+    },
+    {
+      "challenge_hex": "a5521a3d85ae9ea410376dd2de2aa023adefd27690d3e6ddde9e28207c10520ab04e78b86416dc96bc3362e034a6ff80eca2ad07f0641970ca5d7f86c22b4bf9fd2a6be730455a2e581f5120f9eaa9ef859b7806efe4d2bae292498320a28d871443cd2f42b5ea85578195dbdfccbc20e8256be0aab04859ecb34729d465b3ac",
+      "response_hex": "425ef86b18966704802eb93de62a983f13b7992e",
+      "observed_in": [
+        "map",
+        "verify"
+      ]
+    }
+  ]
+}
