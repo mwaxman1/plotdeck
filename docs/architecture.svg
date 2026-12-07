@@ -16,7 +16,7 @@
   <rect x="0" y="0" width="1200" height="860" fill="#ffffff"/>
 
   <text x="24" y="31" font-size="20" font-weight="700" fill="#0f172a">PlotDeck architecture — what runs, what is read-only, what is NOT BUILT</text>
-  <text x="24" y="48" font-size="11.5" fill="#475569">Derived from the source tree at e0ec699 · documentation only · no live motor or Garmin connection</text>
+  <text x="24" y="48" font-size="11.5" fill="#475569">Derived from the public source tree at 55bc85f · documentation only · no live motor or Garmin connection</text>
 
   <!-- ===================== PHONE ===================== -->
   <rect x="16" y="56" width="680" height="644" rx="10" fill="#f8fafc" stroke="#334155" stroke-width="1.5"/>
@@ -142,6 +142,6 @@
   <text x="32" y="762" font-size="10.2" fill="#1f2937" font-family="'JetBrains Mono', ui-monospace, monospace">tools/ipilot_decode.py — strict btsnoop → HCI → L2CAP → RFCOMM → app decoder</text>
   <text x="32" y="780" font-size="10.2" fill="#1f2937" font-family="'JetBrains Mono', ui-monospace, monospace">tools/verify_protocol.py — deterministic offline verification, fails closed</text>
   <text x="32" y="798" font-size="10.2" fill="#1f2937" font-family="'JetBrains Mono', ui-monospace, monospace">tools/motor_command.py — pure encoder, no socket import, test-guarded · tests/ synthetic fixtures</text>
-  <text x="32" y="816" font-size="10.2" fill="#475569" font-family="'JetBrains Mono', ui-monospace, monospace">evidence/ — raw captures + labelled tap log (ground truth, immutable)</text>
+  <text x="32" y="816" font-size="10.2" fill="#475569" font-family="'JetBrains Mono', ui-monospace, monospace">evidence/ — labelled tap log only; raw .btsnoop captures withheld from this repo, capture-dependent tests skip</text>
   <text x="32" y="836" font-size="10.4" font-weight="700" fill="#b42318" font-family="'JetBrains Mono', ui-monospace, monospace">tools/ipilot_drive.py — historical tap driver, not guarded per tap; research only, do not run.</text>
 </svg>
