@@ -1,0 +1,147 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 860" width="1200" height="860" font-family="Helvetica, Arial, sans-serif" role="img" aria-labelledby="archTitle archDesc">
+  <title id="archTitle">PlotDeck architecture — what runs, what is read-only, what is NOT BUILT</title>
+  <desc id="archDesc">Phone app (Expo/React Native) with fishing, chart, weather and sync features; read-only motor diagnostics on a green boundary; a red dashed box marking the motor command transport as NOT BUILT; private sync service, chart-pack pipeline and offline protocol tooling.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#64748b"/>
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#067647"/>
+    </marker>
+    <marker id="arrowRed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#b42318"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1200" height="860" fill="#ffffff"/>
+
+  <text x="24" y="31" font-size="20" font-weight="700" fill="#0f172a">PlotDeck architecture — what runs, what is read-only, what is NOT BUILT</text>
+  <text x="24" y="48" font-size="11.5" fill="#475569">Derived from the source tree at e0ec699 · documentation only · no live motor or Garmin connection</text>
+
+  <!-- ===================== PHONE ===================== -->
+  <rect x="16" y="56" width="680" height="644" rx="10" fill="#f8fafc" stroke="#334155" stroke-width="1.5"/>
+  <text x="32" y="82" font-size="14" font-weight="700" fill="#0f172a">Phone — apps/mobile (Expo 57 / React Native, expo-router)</text>
+
+  <!-- Shell -->
+  <rect x="32" y="94" width="648" height="44" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="44" y="112" font-size="10.2" fill="#1f2937" font-family="'JetBrains Mono', ui-monospace, monospace">Shell  app/_layout.tsx · src/state/* (AppState · Position · CrewSession · PowerSampler)</text>
+  <text x="44" y="128" font-size="10.2" fill="#475569" font-family="'JetBrains Mono', ui-monospace, monospace">Screens  app/(tabs)/* · app/boat/* · app/chart, catch, route, trip, crew, replay, weather</text>
+
+  <!-- Status strip -->
+  <rect x="32" y="146" width="648" height="40" rx="6" fill="#fffbeb" stroke="#f59e0b"/>
+  <text x="44" y="163" font-size="10.2" fill="#1f2937" font-family="'JetBrains Mono', ui-monospace, monospace">Status  src/buildmode.ts + src/ui/StatusRegion.tsx / Banner.tsx</text>
+  <text x="44" y="178" font-size="11" font-weight="700" fill="#92400e" font-family="'JetBrains Mono', ui-monospace, monospace">BUILD: PREVIEW-SIM · SIMULATED · NO MOTOR CONTROL</text>
+
+  <!-- Domain row -->
+  <rect x="32" y="196" width="210" height="140" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="44" y="214" font-size="11.5" font-weight="700" fill="#0f172a">Fishing library</text>
+  <text x="44" y="232" font-size="9.4" fill="#334155" font-family="'JetBrains Mono', ui-monospace, monospace">routeDraft.ts · tripPanel.ts</text>
+  <text x="44" y="248" font-size="9.4" fill="#334155" font-family="'JetBrains Mono', ui-monospace, monospace">catchCapture.ts · markView.ts</text>
+  <text x="44" y="264" font-size="9.4" fill="#334155" font-family="'JetBrains Mono', ui-monospace, monospace">gpx.ts · backup.ts</text>
+  <text x="44" y="280" font-size="9.4" fill="#334155" font-family="'JetBrains Mono', ui-monospace, monospace">libraryView.ts · media.ts</text>
+  <text x="44" y="296" font-size="9.4" fill="#334155" font-family="'JetBrains Mono', ui-monospace, monospace">Garmin GPX exchange</text>
+  <text x="44" y="312" font-size="9.4" fill="#334155" font-family="'JetBrains Mono', ui-monospace, monospace">src/garmin/*</text>
+
+  <rect x="251" y="196" width="210" height="140" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="263" y="214" font-size="11.5" font-weight="700" fill="#0f172a">Chart &amp; map</text>
+  <text x="263" y="232" font-size="9.4" fill="#334155" font-family="'JetBrains Mono', ui-monospace, monospace">@maplibre/maplibre-</text>
+  <text x="263" y="248" font-size="9.4" fill="#334155" font-family="'JetBrains Mono', ui-monospace, monospace">react-native</text>
+  <text x="263" y="264" font-size="9.4" fill="#334155" font-family="'JetBrains Mono', ui-monospace, monospace">src/map/baseLayers.ts</text>
+  <text x="263" y="280" font-size="9.4" fill="#334155" font-family="'JetBrains Mono', ui-monospace, monospace">src/chart/archive.ts</text>
+  <text x="263" y="296" font-size="9.4" fill="#334155" font-family="'JetBrains Mono', ui-monospace, monospace">installer.ts · packStore.ts</text>
+  <text x="263" y="312" font-size="9.4" fill="#334155" font-family="'JetBrains Mono', ui-monospace, monospace">corridor.ts · manifest.ts</text>
+
+  <rect x="470" y="196" width="210" height="140" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="482" y="214" font-size="11.5" font-weight="700" fill="#0f172a">Weather · voice · guidance</text>
+  <text x="482" y="232" font-size="9.4" fill="#334155" font-family="'JetBrains Mono', ui-monospace, monospace">src/weather/nws.ts, coastal.ts,</text>
+  <text x="482" y="248" font-size="9.4" fill="#334155" font-family="'JetBrains Mono', ui-monospace, monospace">coops.ts, alerts.ts</text>
+  <text x="482" y="264" font-size="9.4" fill="#334155" font-family="'JetBrains Mono', ui-monospace, monospace">src/voice/localIntent.ts</text>
+  <text x="482" y="280" font-size="9.4" fill="#334155" font-family="'JetBrains Mono', ui-monospace, monospace">src/routeEngine.ts</text>
+  <text x="482" y="296" font-size="9.4" fill="#475569" font-family="'JetBrains Mono', ui-monospace, monospace">(simulator-only, no</text>
+  <text x="482" y="312" font-size="9.4" fill="#475569" font-family="'JetBrains Mono', ui-monospace, monospace">command path) · src/power.ts</text>
+
+  <!-- Data row -->
+  <rect x="32" y="348" width="210" height="66" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="44" y="365" font-size="11" font-weight="700" fill="#0f172a">Local data — src/db/* (SQLite)</text>
+  <text x="44" y="382" font-size="9.4" fill="#334155" font-family="'JetBrains Mono', ui-monospace, monospace">expoSqlite.ts on device</text>
+  <text x="44" y="397" font-size="9.4" fill="#334155" font-family="'JetBrains Mono', ui-monospace, monospace">betterSqlite.ts in tests</text>
+
+  <rect x="251" y="348" width="210" height="66" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="263" y="365" font-size="11" font-weight="700" fill="#0f172a">Sync client</text>
+  <text x="263" y="382" font-size="9.4" fill="#334155" font-family="'JetBrains Mono', ui-monospace, monospace">src/sync/outbox.ts</text>
+  <text x="263" y="397" font-size="9.4" fill="#334155" font-family="'JetBrains Mono', ui-monospace, monospace">src/sync/crew.ts</text>
+
+  <rect x="470" y="348" width="210" height="66" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="482" y="365" font-size="11" font-weight="700" fill="#0f172a">Expo modules</text>
+  <text x="482" y="382" font-size="9.4" fill="#334155" font-family="'JetBrains Mono', ui-monospace, monospace">plotdeck-local-speech</text>
+  <text x="482" y="397" font-size="9.4" fill="#334155" font-family="'JetBrains Mono', ui-monospace, monospace">plotdeck-network-diagnostics</text>
+
+  <!-- Read-only diagnostics -->
+  <rect x="32" y="424" width="648" height="78" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="1.5"/>
+  <text x="44" y="443" font-size="11.5" font-weight="700" fill="#067647">Read-only diagnostics — no command sender</text>
+  <text x="44" y="461" font-size="9.8" fill="#1f2937" font-family="'JetBrains Mono', ui-monospace, monospace">modules/plotdeck-motor-diagnostics (Kotlin + Swift; iPhone = capability inspection only)</text>
+  <text x="44" y="477" font-size="9.8" fill="#1f2937" font-family="'JetBrains Mono', ui-monospace, monospace">src/motor/frames.ts (decode only) · digest.ts · handshake.ts</text>
+  <text x="44" y="493" font-size="9.8" fill="#475569" font-family="'JetBrains Mono', ui-monospace, monospace">session handshake — non-simulated builds only, never in preview-sim</text>
+
+  <!-- NOT BUILT -->
+  <rect x="32" y="512" width="648" height="172" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2" stroke-dasharray="8 5"/>
+  <text x="44" y="536" font-size="14" font-weight="700" fill="#b42318">Motor command transport — NOT BUILT (safety gate)</text>
+  <text x="44" y="558" font-size="10" fill="#1f2937" font-family="'JetBrains Mono', ui-monospace, monospace">src/motor/arbiter.ts → every command resolves rejected: transport-unqualified</text>
+  <text x="44" y="576" font-size="10" fill="#1f2937" font-family="'JetBrains Mono', ui-monospace, monospace">docs/test-results/protocol-profile.json → movementEnabled: false</text>
+  <text x="44" y="594" font-size="10" fill="#1f2937" font-family="'JetBrains Mono', ui-monospace, monospace">src/sonar/live.ts → live sonar disabled (fail-closed adapter)</text>
+  <text x="44" y="612" font-size="10" fill="#1f2937" font-family="'JetBrains Mono', ui-monospace, monospace">src/voice/localIntent.ts refuses motor and navigation commands</text>
+  <text x="44" y="630" font-size="10" fill="#1f2937" font-family="'JetBrains Mono', ui-monospace, monospace">Button identity reproduced offline 8/8 (map run + independent verify run)</text>
+  <text x="44" y="648" font-size="10" fill="#1f2937" font-family="'JetBrains Mono', ui-monospace, monospace">Send / acknowledgement / physical safe-off contract unqualified</text>
+  <text x="44" y="668" font-size="10" fill="#7a271a" font-style="italic" font-family="'JetBrains Mono', ui-monospace, monospace">→ docs/protocol.md · docs/safety.md</text>
+
+  <!-- ===================== RIGHT COLUMN ===================== -->
+  <rect x="760" y="56" width="424" height="132" rx="6" fill="#ffffff" stroke="#334155" stroke-width="1.5"/>
+  <text x="774" y="76" font-size="13" font-weight="700" fill="#0f172a">services/sync — private sync (dev only)</text>
+  <text x="774" y="96" font-size="10.2" fill="#1f2937" font-family="'JetBrains Mono', ui-monospace, monospace">Node /v1 HTTP + WebSocket over PostgreSQL</text>
+  <text x="774" y="113" font-size="10.2" fill="#1f2937" font-family="'JetBrains Mono', ui-monospace, monospace">packages/sync-contract validators on both sides</text>
+  <text x="774" y="130" font-size="10.2" fill="#1f2937" font-family="'JetBrains Mono', ui-monospace, monospace">Dev-auth identity only (APP_ENV=development)</text>
+  <text x="774" y="147" font-size="10.2" fill="#1f2937" font-family="'JetBrains Mono', ui-monospace, monospace">Crew consent + shares · ephemeral positions</text>
+  <text x="774" y="164" font-size="10.2" fill="#1f2937" font-family="'JetBrains Mono', ui-monospace, monospace">No device-control surface (test/guard.test.ts)</text>
+
+  <rect x="760" y="216" width="424" height="150" rx="6" fill="#ffffff" stroke="#334155" stroke-width="1.5"/>
+  <text x="774" y="236" font-size="13" font-weight="700" fill="#0f172a">Chart-pack pipeline</text>
+  <text x="774" y="256" font-size="10.2" fill="#1f2937" font-family="'JetBrains Mono', ui-monospace, monospace">tools/chartpack/pipeline.py</text>
+  <text x="774" y="273" font-size="10.2" fill="#1f2937" font-family="'JetBrains Mono', ui-monospace, monospace">catalog → extract → tiles → pack → verify →</text>
+  <text x="774" y="290" font-size="10.2" fill="#1f2937" font-family="'JetBrains Mono', ui-monospace, monospace">archive → chartpacks/obx-ne-nc + .plotpack</text>
+  <text x="774" y="307" font-size="10.2" fill="#1f2937" font-family="'JetBrains Mono', ui-monospace, monospace">Tiles are not in git or the APK</text>
+  <text x="774" y="324" font-size="10.2" fill="#475569" font-family="'JetBrains Mono', ui-monospace, monospace">On-phone pack install NOT RUN</text>
+  <text x="774" y="341" font-size="10.2" fill="#475569" font-family="'JetBrains Mono', ui-monospace, monospace">Pipeline tests run in the CI chartpack job</text>
+  <text x="774" y="358" font-size="10.2" fill="#475569" font-family="'JetBrains Mono', ui-monospace, monospace">Manifest + hashes + coverage committed</text>
+
+  <rect x="760" y="396" width="424" height="214" rx="6" fill="#ffffff" stroke="#334155" stroke-width="1.5"/>
+  <text x="774" y="417" font-size="13" font-weight="700" fill="#0f172a">Motor — Minn Kota i-Pilot</text>
+  <text x="774" y="435" font-size="10.2" fill="#1f2937" font-family="'JetBrains Mono', ui-monospace, monospace">Bluetooth Classic SPP · 80–112 lb thrust</text>
+  <text x="774" y="452" font-size="10.2" fill="#475569" font-family="'JetBrains Mono', ui-monospace, monospace">thrust rating per docs/safety.md</text>
+  <text x="774" y="472" font-size="10.5" fill="#1f2937">No command transport is bound to this app.</text>
+
+  <line x1="774" y1="490" x2="808" y2="490" stroke="#067647" stroke-width="2.5"/>
+  <text x="816" y="494" font-size="10" fill="#067647">read-only diagnostics (decode only)</text>
+  <line x1="774" y1="510" x2="808" y2="510" stroke="#067647" stroke-width="2.5"/>
+  <text x="816" y="514" font-size="10" fill="#067647">session handshake — non-simulated builds only</text>
+  <line x1="774" y1="530" x2="808" y2="530" stroke="#b42318" stroke-width="2.5" stroke-dasharray="6 4"/>
+  <text x="816" y="534" font-size="10" fill="#b42318">no sender bound — command path NOT BUILT</text>
+  <text x="774" y="562" font-size="10.5" fill="#475569">Legend: solid green = read-only diagnostics; dashed red = no</text>
+  <text x="774" y="578" font-size="10.5" fill="#475569">sender bound. Diagnostics never actuate the motor.</text>
+
+  <!-- arrows in the 64px gap (no text) -->
+  <line x1="680" y1="112" x2="760" y2="112" stroke="#64748b" stroke-width="1.6" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <line x1="760" y1="290" x2="680" y2="290" stroke="#64748b" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <line x1="680" y1="463" x2="760" y2="463" stroke="#067647" stroke-width="1.8" marker-end="url(#arrowGreen)"/>
+  <line x1="680" y1="596" x2="760" y2="596" stroke="#b42318" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#arrowRed)"/>
+  <line x1="719" y1="588" x2="733" y2="602" stroke="#b42318" stroke-width="2.6"/>
+  <line x1="719" y1="602" x2="733" y2="588" stroke="#b42318" stroke-width="2.6"/>
+
+  <!-- ===================== BOTTOM BAND ===================== -->
+  <rect x="16" y="716" width="1168" height="128" rx="6" fill="#ffffff" stroke="#64748b" stroke-width="1.5"/>
+  <text x="32" y="740" font-size="13" font-weight="700" fill="#0f172a">Offline protocol tooling (no phone build imports it)</text>
+  <text x="32" y="762" font-size="10.2" fill="#1f2937" font-family="'JetBrains Mono', ui-monospace, monospace">tools/ipilot_decode.py — strict btsnoop → HCI → L2CAP → RFCOMM → app decoder</text>
+  <text x="32" y="780" font-size="10.2" fill="#1f2937" font-family="'JetBrains Mono', ui-monospace, monospace">tools/verify_protocol.py — deterministic offline verification, fails closed</text>
+  <text x="32" y="798" font-size="10.2" fill="#1f2937" font-family="'JetBrains Mono', ui-monospace, monospace">tools/motor_command.py — pure encoder, no socket import, test-guarded · tests/ synthetic fixtures</text>
+  <text x="32" y="816" font-size="10.2" fill="#475569" font-family="'JetBrains Mono', ui-monospace, monospace">evidence/ — raw captures + labelled tap log (ground truth, immutable)</text>
+  <text x="32" y="836" font-size="10.4" font-weight="700" fill="#b42318" font-family="'JetBrains Mono', ui-monospace, monospace">tools/ipilot_drive.py — historical tap driver, not guarded per tap; research only, do not run.</text>
+</svg>

@@ -11,6 +11,59 @@ readability and an on-the-water session have not been run yet. The motor link is
 app opens a session with a real motor and receives its telemetry stream, and sends no control
 commands. Nothing here is a substitute for a certified marine chartplotter.
 
+## At a glance
+
+![Architecture](docs/architecture.svg)
+
+**What it is** — a private-preview Expo / React Native app (Android and iOS code;
+Android APK built) for offline charts, routes, trips, catches and GPX exchange,
+plus read-only Bluetooth diagnostics for a Minn Kota i-Pilot, with a session
+handshake on non-simulated builds. Motor control is the goal; the send contract
+is unproven.
+
+**Who it's for** — the owner-developer testing their own hardware, who wants a
+modern phone UI for a Bluetooth i-Pilot. Not a certified chartplotter replacement.
+
+**How to run it** — from the repo root:
+
+```
+npm ci                        # workspace install
+npm rebuild better-sqlite3    # native install script is blocked by npm allowScripts
+npm run typecheck             # tsc --noEmit, strict
+npm test                      # vitest, apps/mobile/test
+npm run mobile:start          # Expo dev server
+```
+
+Device builds, Python tests and the sync service (needs Postgres) are under
+*Run it*.
+
+**Deliberately not built** —
+
+- Motor command transport — gated on a verified send/state/safe-off contract;
+  every command resolves `rejected: transport-unqualified`.
+- Live sonar / side-scan — disabled fail-closed adapter; no GT56 channel is decoded.
+- Weather overlays and departure window; Garmin live data and sonar tiers
+  (D0 tiers 3–4 structurally unreachable).
+- Signal K / NMEA 2000 live feeds — local parsers only.
+- Production identity for sync — crew sharing is a dev-auth fixture
+  (`APP_ENV=development` only).
+- **NOT RUN** — two-phone crew tests, on-phone chart-pack install,
+  live-vs-source weather comparison, 8 h drain.
+
+### Verified locally (2026-12-06)
+
+Fresh clone of this repository at `main` `55bc85f`, Node v22.23.4:
+
+- `npm ci` then `npm rebuild better-sqlite3`; `npm run typecheck` (mobile + sync)
+  → exit 0.
+- `npx vitest run --testTimeout=60000` in `apps/mobile` → `Test Files 70 passed (70)`,
+  `Tests 993 passed | 8 skipped (1001)`. The skips are the capture-replay checks
+  (raw captures are withheld, see *Architecture*). With vitest's default 5 s timeout
+  on a heavily loaded machine, some real-SQLite tests timed out; they pass with the
+  longer timeout.
+- `python3 -m unittest discover -s tests -p 'test_*.py'` → 59 run, OK (3 skipped).
+- NOT run: `npm run test:sync` (needs Postgres), device/motor tests.
+
 ## What it does today
 
 - **Charts.** NOAA electronic navigational charts (S-57 ENC) for a region are converted
@@ -88,6 +141,7 @@ Node 22. Tests need only Node; device builds also need JDK 17 and the Android SD
 
 ```
 npm ci
+npm rebuild better-sqlite3                                # native install script is blocked by npm allowScripts
 npm run typecheck                                         # tsc --noEmit, strict
 npm test                                                  # vitest, ~1,000 tests, real SQLite files
 python3 -m unittest discover -s tests -p 'test_*.py'      # protocol decoder and verifier
