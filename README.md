@@ -70,6 +70,9 @@ Fresh clone of this repository's single-commit `main` (2026-12-06 snapshot), Nod
   offline into a vector-tile "chart pack" and rendered with MapLibre. Base layers are a blank
   plotting sheet (default), USGS imagery or the NOAA chart display, each labelled not for
   navigation.
+  One search box covers places, positions and your own data; long-press drops a pin with
+  mark, route and measure actions; draft route points drag on the map; areas of the online
+  layers can be saved for use with no signal.
 - **Fishing log.** Marks, multi-waypoint routes with saved revisions and undo/redo, trips,
   catches with photos, GPS tracks, search, offline trip replay, GPX import/export, and a
   single-file backup/restore. All on-device in SQLite.

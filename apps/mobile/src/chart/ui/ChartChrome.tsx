@@ -220,7 +220,17 @@ export function LegendSheet({
   // The sheet's last control (Close) must clear the system navigation bar.
   const insets = useSafeAreaInsets();
   return (
-    <Modal transparent visible={visible} animationType={reducedMotion ? 'none' : 'slide'} onRequestClose={onClose}>
+    <Modal
+      transparent
+      visible={visible}
+      animationType={reducedMotion ? 'none' : 'slide'}
+      onRequestClose={onClose}
+      // Edge-to-edge from its first frame like the app window, so the sheet does not draw high and
+      // then drop when the window insets arrive (S22 2026-11-27, reduced motion). The sheet pads
+      // its bottom by the inset itself.
+      statusBarTranslucent
+      navigationBarTranslucent
+    >
       <View style={styles.scrim}>
         <Pressable style={styles.flex} onPress={onClose} accessibilityLabel="Close legend" accessibilityRole="button" />
         <View style={[styles.sheet, { backgroundColor: palette.panel }]}>
@@ -333,7 +343,17 @@ export function WeatherSheet({
     </>
   );
   return (
-    <Modal transparent visible={visible} animationType={reducedMotion ? 'none' : 'slide'} onRequestClose={onClose}>
+    <Modal
+      transparent
+      visible={visible}
+      animationType={reducedMotion ? 'none' : 'slide'}
+      onRequestClose={onClose}
+      // Edge-to-edge from its first frame like the app window, so the sheet does not draw high and
+      // then drop when the window insets arrive (S22 2026-11-27, reduced motion). The sheet pads
+      // its bottom by the inset itself.
+      statusBarTranslucent
+      navigationBarTranslucent
+    >
       <View style={styles.scrim}>
         <Pressable style={styles.flex} onPress={onClose} accessibilityLabel="Close conditions" accessibilityRole="button" />
         <View style={[styles.sheet, { backgroundColor: palette.panel }]}>

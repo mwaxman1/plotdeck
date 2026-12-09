@@ -85,6 +85,15 @@ export function movePoint(points: Points, from: number, to: number): Points {
   return insertPoint(rest, moving, to);
 }
 
+/** A point dragged on the chart: same id, name and order, new position. Unknown id or invalid position: unchanged. */
+export function relocatePoint(points: Points, id: string, at: LatLon): Points {
+  const i = points.findIndex((p) => p.id === id);
+  if (i < 0 || !isValidLatLon(at)) return points;
+  const p = points[i]!;
+  if (p.lat === at.lat && p.lon === at.lon) return points;
+  return points.map((q, j) => (j === i ? { ...q, lat: at.lat, lon: at.lon } : q));
+}
+
 export const reversePoints = (points: Points): Points => [...points].reverse();
 
 export function renamePoint(points: Points, index: number, name: string): Points {
