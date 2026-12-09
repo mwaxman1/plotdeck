@@ -115,6 +115,17 @@ export function startsCollapsed(state: ContextState): boolean {
   return state === 'position' || state === 'trip';
 }
 
+/**
+ * The context bar's tallest size. At 1.0x it may take 45% of the window; large font scales get
+ * less, since their text already fills more height, so the map keeps a usable share (S22 at 2.0x
+ * measured 0.195 with a 45% bar, 2026-11-27). The bar scrolls past this height.
+ */
+export function barMaxHeight(height: number, fontScale: number, collapsed: number | null): number {
+  if (collapsed !== null) return collapsed;
+  const share = fontScale >= 1.75 ? 0.28 : fontScale >= 1.3 ? 0.36 : 0.45;
+  return height * share;
+}
+
 /** Lists, the tools menu and the layer panel shrink to the collapsed bar when the user pans the map. */
 export function collapsesOnPan(state: ContextState, tool: string | null): boolean {
   if (state === 'picked' || state === 'objects') return true;

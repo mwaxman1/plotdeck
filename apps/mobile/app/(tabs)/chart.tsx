@@ -3,6 +3,7 @@ import {
   GeoJSONSource,
   Layer,
   Map,
+  ViewAnnotation,
   type CameraRef,
   type InitialViewState,
   type ViewStateChangeEvent,
@@ -16,6 +17,7 @@ import { BAND_NAMES, coverageAt, datumAt, featuresAt, summaryLine, type FeatureS
 import { datumSummary } from '../../src/chart/manifest';
 import {
   accessibleMapList,
+  barMaxHeight,
   collapsesOnPan,
   startsCollapsed,
   isOverzoom,
@@ -35,6 +37,8 @@ import {
 } from '../../src/chart/chartUi';
 import { crewLine, crewPoints } from '../../src/chart/crewLayer';
 import { BASE_LAYER_IDS, BASE_LAYERS, baseAttribution, withBaseLayer, type BaseLayerId } from '../../src/map/baseLayers';
+import { boundsParam } from '../../src/map/offlineAreas';
+import { NO_SOURCES, OVERLAY_IDS, OVERLAY_LABELS, depthFeatures, overlayState, DEPTH_BANDS_M } from '../../src/map/overlays';
 import { SEARCH_KIND_LABELS, type SearchKind } from '../../src/map/mapSearch';
 import { ContextTools, LegendSheet, LegendTool, PackStrip, SearchPill, ToolColumn, WeatherSheet, type ColumnItem } from '../../src/chart/ui/ChartChrome';
 import { MAP_MOTOR_ACTIONS, MAP_MOTOR_LABELS, mapMotorAvailability } from '../../src/motor/mapActions';
@@ -67,6 +71,7 @@ import {
   edit,
   insertOnLeg,
   insertPoint,
+  relocatePoint,
   MAX_ROUTE_POINTS,
   newPoint,
   redo,
@@ -92,6 +97,9 @@ const HITBOX = { top: 24, right: 24, bottom: 24, left: 24 };
 
 /** The context bar's collapsed height (03 §4). Expanded, it grows to 45% of the window. */
 const COLLAPSED_BAR = 96;
+
+/** Above this many points the draft shows plain dots instead of draggable handles. */
+const MAX_DRAGGABLE = 50;
 
 /** Tap tolerance for chart objects: 24 dp at the current zoom (MapLibre: 512 dp world at z0). */
 const tapToleranceM = (lat: number, zoom: number) => (24 * 40_075_016.686 * Math.cos((lat * Math.PI) / 180)) / (512 * 2 ** zoom);
@@ -171,7 +179,7 @@ export default function ChartScreen() {
   // The last catch from the context bar: its feedback strip stays until the next action.
   const [feedback, setFeedback] = useState<{ readonly id: string | null; readonly text: string } | null>(null);
   // Last camera view, so leaving course-up can rotate back to north in place.
-  const view = useRef<{ center: [number, number]; bearing: number } | null>(null);
+  const view = useRef<{ center: [number, number]; bearing: number; bounds: readonly [number, number, number, number] } | null>(null);
   // Which route `draft` belongs to: equal points on a different route must not keep its history.
   const draftRoute = useRef<string | undefined>(undefined);
 
@@ -263,6 +271,9 @@ export default function ChartScreen() {
     }),
     [measured],
   );
+  // No depth source is qualified yet (Garmin UHD2 work); the slot is wired and stays empty.
+  const overlaySources = NO_SOURCES;
+  const depthOverlay = useMemo(() => depthFeatures(overlaySources.depthSamples), [overlaySources]);
   const pinFeatures = useMemo(() => (pin === null ? EMPTY : pointFc([pin.at])), [pin]);
   const [coordText, setCoordText] = useState('');
   const preview = useMemo(() => coordinatePreview(coordText), [coordText]);
@@ -326,6 +337,12 @@ export default function ChartScreen() {
       return;
     }
     applyDraft(edit(draft, insertPoint(draft.present, newPoint(draft.present, p))));
+  }
+
+  /** A draft point dragged to a new position: one undoable edit, saved as the draft. */
+  function moveDraftPoint(id: string, at: LatLon) {
+    if (draft === null) return;
+    applyDraft(edit(draft, relocatePoint(draft.present, id, at)));
   }
 
   function addMarkAt(p: LatLon) {
@@ -422,7 +439,7 @@ export default function ChartScreen() {
     () => withBaseLayer(pack === null ? sheetStyle(palette) : styleWithToggles(pack.style, hidden), baseLayer),
     [pack, palette, hidden, baseLayer],
   );
-  const { width, height } = useWindowDimensions();
+  const { width, height, fontScale } = useWindowDimensions();
   const landscape = width > height;
   const hasData = allFeatures.points.features.length > 0 || allFeatures.lines.features.length > 0 || fix !== null;
   const overzoom = isOverzoom(zoomLevel, manifest);
@@ -441,7 +458,7 @@ export default function ChartScreen() {
     setBarMore(false);
   }, [ctx.state, tool, picked, tap]);
   const shortBar = startsCollapsed(ctx.state) && !barMore;
-  const barMax = panCollapsed && collapsesOnPan(ctx.state, tool) ? COLLAPSED_BAR : height * 0.45;
+  const barMax = barMaxHeight(height, fontScale, panCollapsed && collapsesOnPan(ctx.state, tool) ? COLLAPSED_BAR : null);
 
   const sheet = (
     <Map
@@ -456,7 +473,7 @@ export default function ChartScreen() {
       onRegionDidChange={(e: { nativeEvent: ViewStateChangeEvent }) => {
         zoom.current = e.nativeEvent.zoom;
         setZoomLevel(Math.round(e.nativeEvent.zoom * 10) / 10);
-        view.current = { center: e.nativeEvent.center, bearing: e.nativeEvent.bearing };
+        view.current = { center: e.nativeEvent.center, bearing: e.nativeEvent.bearing, bounds: e.nativeEvent.bounds };
         // Panning the map folds list panels back to the collapsed bar; a move the app made does not.
         if (e.nativeEvent.userInteraction) {
           setPanCollapsed(true);
@@ -606,6 +623,33 @@ export default function ChartScreen() {
           }}
         />
       </GeoJSONSource>
+      {/* Boat-data overlay slot: real positioned depth samples only; empty until a depth source is qualified. */}
+      <GeoJSONSource id="overlay-depth" data={depthOverlay}>
+        <Layer
+          type="circle"
+          id="overlay-depth-dots"
+          paint={{
+            'circle-radius': 3,
+            'circle-color': ['step', ['get', 'depthM'], palette.error, DEPTH_BANDS_M[0], palette.warning, DEPTH_BANDS_M[1], palette.accent],
+          }}
+        />
+      </GeoJSONSource>
+      {/* Draft points are draggable (long-press, then drag) while a route is being drafted. */}
+      {draft !== null && draft.present.length <= MAX_DRAGGABLE
+        ? draft.present.map((p, i) => (
+            <ViewAnnotation
+              key={p.id}
+              id={`wp-${p.id}`}
+              lngLat={[p.lon, p.lat]}
+              draggable
+              onDragEnd={(e) => moveDraftPoint(p.id, { lon: e.nativeEvent.lngLat[0], lat: e.nativeEvent.lngLat[1] })}
+            >
+              <View style={[styles.handle, { backgroundColor: palette.panel, borderColor: palette.warning }]} accessibilityLabel={`Route point ${i + 1}, ${p.name}`}>
+                <Text style={[styles.handleText, { color: palette.text }]}>{i + 1}</Text>
+              </View>
+            </ViewAnnotation>
+          ))
+        : null}
       {/* The pin: a thick warning ring around a text-colour dot, unlike every other symbol. */}
       <GeoJSONSource id="pin" data={pinFeatures}>
         <Layer
@@ -792,6 +836,14 @@ export default function ChartScreen() {
         <LayersPanel
           base={baseLayer}
           setBase={(id) => saveChart({ ...settings.chart, baseLayer: id })}
+          saveArea={() => {
+            const v = view.current;
+            router.push({
+              pathname: '/chart/offline',
+              params: v === null ? { base: baseLayer } : { base: baseLayer, bounds: boundsParam(v.bounds), zoom: String(zoom.current) },
+            });
+          }}
+          overlays={OVERLAY_IDS.map((id) => ({ id, label: OVERLAY_LABELS[id], state: overlayState(id, overlaySources) }))}
           groups={groups}
           hidden={hidden}
           toggle={(id) => saveChart({ ...settings.chart, hiddenLayers: hidden.includes(id) ? hidden.filter((g) => g !== id) : [...hidden, id] })}
@@ -851,7 +903,8 @@ export default function ChartScreen() {
             {formatDistance(totalDistanceM(draft.present), settings.units.distance)}
           </Text>
           <Text style={[styles.small, { color: palette.secondary }]}>
-            {insertLeg !== null ? `Tap to insert a point on leg ${insertLeg + 1}.` : 'Tap to add a point.'} Changes save as a draft.
+            {insertLeg !== null ? `Tap to insert a point on leg ${insertLeg + 1}.` : 'Tap to add a point.'}{' '}
+            {draft.present.length <= MAX_DRAGGABLE ? 'Long-press a numbered point and drag to move it. ' : ''}Changes save as a draft.
           </Text>
           <View style={styles.tools}>
             <ToolButton label="Undo" icon="arrow-undo" onPress={() => applyDraft(undo(draft))} disabled={draft.past.length === 0} palette={palette} />
@@ -1115,6 +1168,8 @@ function InspectList({
 function LayersPanel({
   base,
   setBase,
+  saveArea,
+  overlays,
   groups,
   hidden,
   toggle,
@@ -1125,6 +1180,8 @@ function LayersPanel({
 }: {
   base: BaseLayerId;
   setBase: (id: BaseLayerId) => void;
+  saveArea: () => void;
+  overlays: readonly { id: string; label: string; state: ReturnType<typeof overlayState> }[];
   groups: readonly LayerGroup[] | null;
   hidden: readonly LayerGroupId[];
   toggle: (id: LayerGroupId) => void;
@@ -1143,8 +1200,17 @@ function LayersPanel({
         </View>
       ))}
       {base !== 'sheet' ? (
-        <Text style={[styles.small, { color: palette.warning }]}>{baseAttribution(base)} · not for navigation. Areas you have viewed stay in the map cache.</Text>
+        <>
+          <Text style={[styles.small, { color: palette.warning }]}>{baseAttribution(base)} · not for navigation. Areas you have viewed stay in the map cache.</Text>
+          <AppButton label="Save this area for offline" icon="download-outline" onPress={saveArea} palette={palette} />
+        </>
       ) : null}
+      <Text style={[styles.eyebrow, { color: palette.secondary }]}>BOAT DATA</Text>
+      {overlays.map((o) => (
+        <Text key={o.id} style={[styles.line, { color: palette.secondary }]}>
+          {o.label} — {o.state.available ? o.state.detail : `UNAVAILABLE. ${o.state.reason}`}
+        </Text>
+      ))}
       <Text style={[styles.eyebrow, { color: palette.secondary }]}>CHART LAYERS</Text>
       {groups === null ? (
         <Text style={[styles.line, { color: palette.text }]}>No chart pack installed — there are no chart layers to show or hide.</Text>
@@ -1465,4 +1531,7 @@ const styles = StyleSheet.create({
   feedback: { gap: CONTROL_GAP },
   line: { fontFamily: FONT.label, fontSize: 14, lineHeight: 20 },
   small: { fontFamily: FONT.label, fontSize: 12, lineHeight: 16 },
+  // 32dp drag handle; its hit area is the annotation, the long-press starts the drag.
+  handle: { width: 32, height: 32, borderRadius: 16, borderWidth: 3, alignItems: 'center', justifyContent: 'center' },
+  handleText: { fontFamily: FONT.labelSemibold, fontSize: 12, lineHeight: 16 },
 });
