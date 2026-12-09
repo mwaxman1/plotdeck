@@ -20,23 +20,28 @@ describe('Chart screen wiring (UX-0 Stage 1)', () => {
   });
 
   it('draws the tool column from the density mode and keeps nothing else floating', () => {
-    expect(chart).toContain('toolColumn(density.chartTools).map((id) => columnItems[id])');
+    expect(chart).toContain('toolColumn(density.chartTools, searchBox).map((id) => columnItems[id])');
     expect(chart).toContain('<LegendTool');
     // The column starts below the pack strip's 16dp hit-slop and stays inside the map; it scrolls
     // only when its tools do not fit (S22 2026-11-26: Chart layers sat under the strip).
     expect(chrome).toContain("column: { position: 'absolute', top: SPACE.s16 + SPACE.s8, bottom: SPACE.s8, right: SPACE.s8 }");
     expect(chrome).toContain('!columnFits(items.length, box)');
     expect(chrome).toContain("legendTool: { position: 'absolute', left: SPACE.s8, bottom: SPACE.s8 }");
-    // the only absolutely positioned things are the column, the legend tool and the search box,
-    // which starts below the strip's hit-slop and stops short of the column
+    // the only absolutely positioned things are the column, the legend tool and the search box
+    // (03 §4 as amended 2026-12-09: PLANNING only, in place of the column's Search tool), which
+    // starts below the strip's hit-slop and stops short of the column
     expect(chrome).toContain("searchBox: { position: 'absolute', top: SPACE.s16 + SPACE.s8, left: SPACE.s8, right: SPACE.s64 }");
-    expect(chart).toContain('{density.chartTools === 2 ? null : <SearchPill onPress={openSearch} palette={palette} />}');
+    expect(chart).toContain('const searchBox = density.chartTools === 5;');
+    expect(chart).toContain('{searchBox ? <SearchPill onPress={openSearch} palette={palette} /> : null}');
     expect(chrome.match(/position: 'absolute'/g)).toHaveLength(3);
     expect(chart).not.toContain("position: 'absolute'");
   });
 
   it('keeps the native scale bar and compass on', () => {
     expect(chart).toMatch(/compass\n\s+scaleBar/);
+    // Android draws the scale bar top-left only, where the search box is: it sits below the box, never under it.
+    expect(chart).toContain('scaleBarPosition={{ top: searchBox ? SEARCH_BOX_CLEARANCE : SPACE.s8, left: SPACE.s8 }}');
+    expect(chrome).toContain('export const SEARCH_BOX_CLEARANCE = SPACE.s16 + SPACE.s8 + SPACE.s48 + SPACE.s8;');
   });
 
   it('gives the toggling tools a selected state', () => {
@@ -103,7 +108,8 @@ describe('Chart screen wiring (UX-0 Stage 1)', () => {
     expect(chart).not.toContain('slice(0, 5)');
     expect(chart).not.toContain('more objects here — zoom in');
     expect(chart).toContain('function InspectList(');
-    expect(chart).toContain('setTap(pack !== null && g?.type === \'Point\'');
+    expect(chart).toContain('const under = pack !== null && at !== null ? chartTap(pack, at, zoom.current) : null;');
+    expect(chart).toContain('setTap(under);');
   });
 
   it('the legend is a sheet with a words list and an accessible list, and only one sheet shows', () => {

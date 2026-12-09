@@ -112,6 +112,7 @@ Overlay budget on the map itself:
 
 - **Tool column**, trailing edge, vertically centred: at most five 48dp tools with 8dp gaps (272dp). Order top to bottom: layers, orientation, recenter, tools (opens measure, range rings, enter a position in the context bar), search.
 - **Legend toggle**, leading bottom corner above the context bar: one 48dp tool.
+- **Search box** (amended 2026-12-09, `12-MAP-DESIGN-REVIEW-2026-12-09.md` F1), top edge, PLANNING only: one 48dp row from the leading edge to short of the tool column. While it shows, the column drops its Search tool (four tools), so there is one way into search, and the native scale bar is positioned below the box. FISHING and UNDERWAY have no search box.
 - **Nothing else floats.** No floating cards, no floating numbers. The native scale bar and compass (`app/(tabs)/chart.tsx:268-269`) are never covered; their positions in this MapLibre build are `UNKNOWN` and are checked on the first render before the tool column's edge is fixed. This reverses the present "stacked, not floating" choice (`app/(tabs)/chart.tsx:882`) and is decision D11: prototype and measure before committing.
 - In landscape the context bar becomes a side column (the `## Landscape` part of the Chart section in `05-SCREEN-SPECS.md`), as today (`app/(tabs)/chart.tsx:557-566`).
 
@@ -208,8 +209,8 @@ Constraint that shapes this table: the plotting sheet has no sprites and no glyp
 | own-ship accuracy | outline circle whose radius is the fix's reported accuracy in metres; absent when accuracy is not reported | `text` at 1.5 width | — |
 | own-ship, stale | hollow ring, radius 10, stroke 2, no accuracy circle | `warning` | current ring by stroke weight and colour; the context bar says `STALE <age>` |
 | own-ship, expired or none | nothing drawn | — | absence |
-| saved route | line width 3 (`chart.tsx:313`); points filled, radius 5 | `accent` | draft by casing |
-| route draft | line width 3 with a 5-wide `panel` casing beneath; points filled, radius 5 (`chart.tsx:318`) | `warning` | saved route |
+| saved route | line width 3 on a 5-wide `panel` halo; points filled, radius 5 | `accent` | draft by casing width and colour |
+| route draft | line width 3 with a 7-wide `panel` casing beneath; points filled, radius 5 | `warning` | saved route |
 | active advisory leg | line width 5 with a 7-wide `text` casing | `accent` | other legs by width |
 | recorded track | line width 1.5 (`chart.tsx:311`) | `secondary` | routes by width |
 | mark | filled circle, radius 7 (`chart.tsx:353`) | `text` | catch, no-go |
@@ -221,13 +222,16 @@ Constraint that shapes this table: the plotting sheet has no sprites and no glyp
 | range ring | line width 1.5 (`chart.tsx:323`) | `secondary` | — |
 | measurement | line width 2 with points (`chart.tsx:326-332`) | `text` | — |
 | entered-position preview | `panel`-filled circle, radius 9, stroke 3 (`chart.tsx:338`) | `warning` | — |
+| dropped pin or search result | `panel`-filled circle, radius 12, stroke 4, centre dot; on a saved mark or catch the ring alone, hollow | `warning` ring, `text` dot | preview by size, stroke and dot |
 
 Rules:
 
+- **Halos** (amended 2026-12-09, review F3): every own-data line (track, saved route, range ring, measurement, accuracy circle, coverage edge) and the no-go and catch rings sit on a `panel` line 2 wider than themselves, so they read on imagery and on a chart pack as well as on the plotting sheet. The draft's casing stays the widest (7), which keeps it distinct from a saved route by shape. `haloWidth` and `DRAFT_CASING` in `src/chartControls.ts`.
+- **Follow** (amended 2026-12-09, review F4): Recenter on a current fix turns on follow; the camera then re-centres on each new current fix. A pan stops it; a pinch that leaves own ship within 48dp of the centre does not. A stale or expired fix is never followed (R22).
 - Today a catch (filled, radius 6) and a route point (filled, radius 5) differ by one unit of radius and share `accent` (`chart.tsx:353-365`). The ring form above removes that ambiguity.
 - A symbol never moves by itself. Own-ship and crew markers jump to each real sample; nothing is interpolated or extrapolated.
 - Selecting any symbol shows its source, and for a position its accuracy and age (07 §4), in the context bar.
-- Overlapping symbols open a list; the app never picks one (already so at `chart.tsx:850-852`). The list is not capped at four as today (`chart.tsx:853`); it scrolls.
+- One mark or catch tapped with nothing else under it opens the place card (the same card as a pin or a search result). Overlapping symbols open a list; the app never picks one (already so at `chart.tsx:850-852`). The list is not capped at four as today (`chart.tsx:853`); it scrolls.
 - **Legend:** a sheet opened from the legend tool listing every symbol currently on the map with its word. Below it, an accessible list of the same items by kind with distance and bearing from own-ship when a current fix exists. That list is the screen-reader route to the map's content.
 - Chart-pack symbols (aids, hazards, soundings) belong to the pack's own style and are not restyled here.
 

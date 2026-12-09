@@ -37,6 +37,19 @@ export type MapMotorAvailability =
   | { readonly available: true }
   | { readonly available: false; readonly reasons: readonly string[]; readonly stage: string };
 
+/**
+ * One sentence for the chart's disabled motor row (rule R9): the next closed gate, and how many
+ * follow it. Null only when every gate has passed.
+ */
+export function mapMotorBlockedReason(gates: readonly MotorGate[] = MAP_MOTOR_GATES): string | null {
+  const closed = gates.filter((g) => !g.passed);
+  if (gates.length === 0) return 'No motor gates are recorded.';
+  const next = closed[0];
+  if (next === undefined) return null;
+  const more = closed.length - 1;
+  return more === 0 ? next.reason : `${next.reason} ${more} more gate${more === 1 ? '' : 's'} after that.`;
+}
+
 /** Available only when every gate has passed; otherwise every closed gate's reason, in order. */
 export function mapMotorAvailability(action: MapMotorAction, gates: readonly MotorGate[] = MAP_MOTOR_GATES): MapMotorAvailability {
   const closed = gates.filter((g) => !g.passed);

@@ -84,8 +84,11 @@ describe('offline map areas', () => {
     expect(formatBytes(2 * 1024 * 1024)).toBe('2.0 MB');
   });
 
-  it('the screens: Layers offers the save only for online types; delete asks first', () => {
-    expect(chart).toMatch(/base !== 'sheet' \? \(\n\s+<>[\s\S]*label="Save this area for offline"/);
+  it('the screens: Layers always reaches the saved areas and offers the save for online types; delete asks first', () => {
+    expect(chart).toContain("<AppButton label={base === 'sheet' ? 'Offline areas' : 'Save this area for offline'} icon=\"download-outline\" onPress={saveArea} palette={palette} />");
+    // the screen itself refuses to plan a download of the plotting sheet
+    expect(offline).toContain("{bounds === null || base === 'sheet' ? (");
+    expect(planArea('sheet', [-76, 35, -75, 36], 10, 2).ok).toBe(false);
     expect(chart).toContain("bounds: boundsParam(v.bounds), zoom: String(zoom.current)");
     expect(offline).toContain("Alert.alert(`Delete ${a.meta.name}?`");
     expect(offline).toContain("disabled={!plan.ok || name.trim() === ''}");

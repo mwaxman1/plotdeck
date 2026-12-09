@@ -64,7 +64,9 @@ export function packStrip(input: {
 export type ColumnTool = 'layers' | 'orientation' | 'recenter' | 'tools' | 'search';
 
 /** 03 §4 and §9: five tools in PLANNING, three in FISHING, two in UNDERWAY; the order never changes. */
-export function toolColumn(count: 5 | 3 | 2): readonly ColumnTool[] {
+export function toolColumn(count: 5 | 3 | 2, searchBox = false): readonly ColumnTool[] {
+  // With the search box over the map (PLANNING only) the column does not repeat Search.
+  if (count === 5 && searchBox) return ['layers', 'orientation', 'recenter', 'tools'];
   if (count === 5) return ['layers', 'orientation', 'recenter', 'tools', 'search'];
   if (count === 3) return ['layers', 'orientation', 'recenter'];
   return ['orientation', 'recenter'];
@@ -177,7 +179,8 @@ export type SymbolId =
   | 'coverage'
   | 'rings'
   | 'measure'
-  | 'preview';
+  | 'preview'
+  | 'pin';
 
 export interface LegendItem {
   readonly id: SymbolId;
@@ -202,6 +205,7 @@ const LEGEND: Readonly<Record<SymbolId, LegendItem>> = {
   rings: { id: 'rings', word: 'Range ring', shape: 'circle line, distance only' },
   measure: { id: 'measure', word: 'Measurement', shape: 'line with points' },
   preview: { id: 'preview', word: 'Entered position (preview)', shape: 'open circle, heavy outline' },
+  pin: { id: 'pin', word: 'Dropped pin or search result', shape: 'heavy ring with a centre dot' },
 };
 
 /** Every symbol currently drawn on the map, in a fixed order. Absent things are not listed. */
@@ -213,6 +217,7 @@ export function legendItems(input: {
   readonly rings: boolean;
   readonly measure: boolean;
   readonly preview: boolean;
+  readonly pin?: boolean;
 }): readonly LegendItem[] {
   const styles = new Set(input.features.points.features.map((p) => p.properties.style));
   const lines = new Set(input.features.lines.features.map((l) => String(l.properties?.['kind'])));
@@ -232,6 +237,7 @@ export function legendItems(input: {
     rings: input.rings,
     measure: input.measure,
     preview: input.preview,
+    pin: input.pin === true,
   };
   return (Object.keys(LEGEND) as SymbolId[]).filter((id) => on[id]).map((id) => LEGEND[id]);
 }

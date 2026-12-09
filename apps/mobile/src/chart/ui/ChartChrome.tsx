@@ -92,6 +92,9 @@ export function ToolColumn({ items, palette }: { items: readonly ColumnItem[]; p
  * The search box over the map's top edge (the Google Maps pattern). It is a button: the search
  * itself opens on its own screen with the keyboard up. It stops short of the tool column.
  */
+/** The search box's bottom edge inside the map, plus 8dp: where the native scale bar moves to. */
+export const SEARCH_BOX_CLEARANCE = SPACE.s16 + SPACE.s8 + SPACE.s48 + SPACE.s8;
+
 export function SearchPill({ onPress, palette }: { onPress: () => void; palette: Palette }) {
   return (
     <View style={styles.searchBox} pointerEvents="box-none">
@@ -187,6 +190,13 @@ export function Swatch({ id, palette }: { id: SymbolId; palette: Palette }) {
       break;
     case 'preview':
       glyph = <View style={ring(18, 3, palette.warning, palette.panel)} />;
+      break;
+    case 'pin':
+      glyph = (
+        <View style={[ring(24, 4, palette.warning, palette.panel), styles.center]}>
+          <View style={ring(8, 0, palette.text, palette.text)} />
+        </View>
+      );
       break;
   }
   return (

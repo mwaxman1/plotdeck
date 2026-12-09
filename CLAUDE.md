@@ -51,9 +51,10 @@ and 05 before building; 03 before any motor work). Status table: `README.md`.
   `src/bootflow.ts` (restart review), `src/motor/motorState.ts` (read-only data), `src/motor/frames.ts` + `observations.ts` (decode-only framing, epoch/device-checked session observer), `src/motor/iphoneCapability.ts` (typed iPhone inspector results; classic SPP never `available`),
   `src/ui/Blocks.tsx` (shared controls, 48 dp minimum), `src/theme/palette.ts`.
 - `src/map/` online map types (`baseLayers.ts`), the one map search (`mapSearch.ts`, Photon places),
-  saved offline areas (`offlineAreas.ts` pure planning, `expoOffline.ts` MapLibre OfflineManager glue) and
+  saved offline areas (`offlineAreas.ts` pure planning, `expoOffline.ts` MapLibre OfflineManager glue), the place card's decisions (`placeCard.ts`) and
   the boat-data overlay slot (`overlays.ts`, empty until a depth source is qualified);
-  `src/motor/mapActions.ts` is the gate check for the map's motor buttons (data + one pure function, no sender).
+  `src/motor/mapActions.ts` is the gate check for the map's motor row (data + two pure functions, no sender); on the
+  chart a motor action is only ever a `DisabledRow` with its reason (canon R9), never a button. Review: `docs/ux/12-MAP-DESIGN-REVIEW-2026-12-09.md`.
 - `src/chart/` chart-pack manifest/installer/feature index; `src/weather/` NWS + CO-OPS
   adapters (`alerts.ts`: alert lifecycle, dropped alerts carried until expiry); `src/power.ts` phone
   power states, drain-window runtime range, reserve hysteresis, boat banks (always unavailable); `src/voice/` typed intents + confirmation; `src/garmin/` GPX exchange and

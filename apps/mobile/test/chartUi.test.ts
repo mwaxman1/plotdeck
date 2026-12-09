@@ -77,6 +77,10 @@ describe('pack strip (F-MAP-01)', () => {
 describe('tool column by density (F-MAP-03)', () => {
   it('five, three, two tools in the fixed order', () => {
     expect(toolColumn(5)).toEqual(['layers', 'orientation', 'recenter', 'tools', 'search']);
+    // with the search box over the map the column does not offer Search a second time
+    expect(toolColumn(5, true)).toEqual(['layers', 'orientation', 'recenter', 'tools']);
+    expect(toolColumn(3, true)).toEqual(['layers', 'orientation', 'recenter']);
+    expect(toolColumn(2, true)).toEqual(['orientation', 'recenter']);
     expect(toolColumn(3)).toEqual(['layers', 'orientation', 'recenter']);
     expect(toolColumn(2)).toEqual(['orientation', 'recenter']);
   });
@@ -169,6 +173,12 @@ describe('legend lists exactly what is on the map (F-MAP-09)', () => {
     const f = chartFeatures({ ...inputs, marks: [], catches: [], routes: [] });
     expect(legendItems({ ...none, ownShip: 'stale', features: f }).map((i) => i.word)).toEqual(['Own ship, STALE position']);
     expect(legendItems({ ...none, ownShip: 'none', features: f })).toEqual([]);
+  });
+
+  it('lists the pin while one is on the map', () => {
+    const f = chartFeatures({ ...inputs, marks: [], catches: [], routes: [] });
+    expect(legendItems({ ...none, features: f, pin: true }).map((i) => i.word)).toEqual(['Dropped pin or search result']);
+    expect(legendItems({ ...none, features: f, pin: false })).toEqual([]);
   });
 
   it('follows hidden user layers', () => {

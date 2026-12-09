@@ -55,7 +55,7 @@ export default function ChartSearchScreen() {
   }, [query]);
 
   const show = (r: SearchResult) =>
-    router.dismissTo({ pathname: '/(tabs)/chart', params: { at: `${r.at.lon},${r.at.lat}`, pin: r.title, pinKind: r.kind } });
+    router.dismissTo({ pathname: '/(tabs)/chart', params: { at: `${r.at.lon},${r.at.lat}`, pin: r.title, pinKind: r.kind, pinRef: r.ref ?? '' } });
 
   const q = query.trim();
   const waiting = q.length >= MIN_PLACE_QUERY && places?.query !== q;
