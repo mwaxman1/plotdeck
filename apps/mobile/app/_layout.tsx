@@ -27,6 +27,11 @@ SplashScreen.preventAutoHideAsync().catch(() => {
   /* already prevented */
 });
 
+// The bare URL `/` matches the `index` route, which redirects on the boot flow.
+// A flow-based anchor would stack that route beneath the matched route; `index`
+// keeps the stack bottom consistent with the cold-start URL.
+export const unstable_settings = { anchor: 'index' };
+
 export default function RootLayout() {
   const [labelFontsLoaded] = useFonts({ Inter_400Regular, Inter_600SemiBold });
   const [monoFontsLoaded] = useMonoFonts({ JetBrainsMono_400Regular, JetBrainsMono_500Medium });
@@ -142,11 +147,7 @@ function RootNav() {
   const { settings } = useApp();
   const palette = PALETTES[settings.palette];
   return (
-    // The bare URL `/` matches the `index` route, which redirects on the boot flow.
-    // A flow-based initialRouteName would stack that route beneath the matched
-    // route; `index` keeps the stack bottom consistent with the cold-start URL.
     <Stack
-      initialRouteName="index"
       screenOptions={{
         headerShown: false,
         contentStyle: { backgroundColor: palette.canvas },

@@ -8,7 +8,7 @@ export async function shareGarminGpx(item: GarminExportItem): Promise<string> {
   const bundle = prepareGarminExport(item);
   const backup = currentBackupAck() === null ? ' Plotter backup not confirmed: complete the checklist on the Garmin screen before importing this file on the plotter.' : '';
   const file = new File(Paths.cache, bundle.filename);
-  file.write(bundle.xml);
+  file.writeSync(bundle.xml);
   if (!(await Sharing.isAvailableAsync())) {
     return `${bundle.filename} was created at ${file.uri}, but a share sheet is unavailable on this device. ${bundle.summary} ${bundle.limitations}${backup}`;
   }
