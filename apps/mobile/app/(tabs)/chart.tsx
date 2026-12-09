@@ -40,8 +40,9 @@ import { BASE_LAYER_IDS, BASE_LAYERS, baseAttribution, withBaseLayer, type BaseL
 import { boundsParam } from '../../src/map/offlineAreas';
 import { NO_SOURCES, OVERLAY_IDS, OVERLAY_LABELS, depthFeatures, overlayState, DEPTH_BANDS_M } from '../../src/map/overlays';
 import { SEARCH_KIND_LABELS, type SearchKind } from '../../src/map/mapSearch';
-import { ContextTools, LegendSheet, LegendTool, PackStrip, SearchPill, ToolColumn, WeatherSheet, type ColumnItem } from '../../src/chart/ui/ChartChrome';
-import { MAP_MOTOR_ACTIONS, MAP_MOTOR_LABELS, mapMotorAvailability } from '../../src/motor/mapActions';
+import { firstRunMapHint, pairs, pinTarget, soleOwnPick } from '../../src/map/placeCard';
+import { ContextTools, LegendSheet, LegendTool, PackStrip, SEARCH_BOX_CLEARANCE, SearchPill, ToolColumn, WeatherSheet, type ColumnItem } from '../../src/chart/ui/ChartChrome';
+import { MAP_MOTOR_LABELS, mapMotorBlockedReason } from '../../src/motor/mapActions';
 import { weatherSheetModel } from '../../src/chart/weatherSheet';
 import { useActivePack, type ActivePack } from '../../src/chart/useActivePack';
 import { allPositions, boundsOf, chartFeatures, sheetStyle, uniquePicks, type PointProps } from '../../src/chartData';
@@ -49,6 +50,10 @@ import {
   accuracyRing,
   coordinatePreview,
   courseUp,
+  DRAFT_CASING,
+  followSurvives,
+  followTarget,
+  haloWidth,
   formatNmMi,
   layerGroups,
   measureChain,
@@ -89,7 +94,7 @@ import { createCoastalCache } from '../../src/weather/cache';
 import { DEFAULT_STATIONS, type CoastalSnapshot } from '../../src/weather/coastal';
 import { CONTROL_GAP, FONT, GUTTER, PALETTES, SPACE, type Palette } from '../../src/theme/palette';
 import { announce } from '../../src/ui/announce';
-import { AppButton, Field, OptionButton, ToolButton } from '../../src/ui/Blocks';
+import { AppButton, DisabledRow, Field, OptionButton, ToolButton, type IconName } from '../../src/ui/Blocks';
 import { useDensity } from '../../src/ui/density';
 import { motionMs, useReducedMotion } from '../../src/ui/motion';
 
@@ -115,7 +120,7 @@ const pointFc = (pts: readonly LatLon[]): GeoJSON.FeatureCollection => ({
 });
 
 /** A dropped pin or a chosen search result: the place card's subject (the Google Maps pattern). */
-type Pin = { readonly at: LatLon; readonly title: string; readonly kind: SearchKind | 'pin' };
+type Pin = { readonly at: LatLon; readonly title: string; readonly kind: SearchKind | 'pin'; /** the saved item or chart object this pin stands on, when there is one */ readonly ref?: string };
 
 type ChartTap = { readonly at: LatLon; readonly inside: string | null; readonly datum: string; readonly hits: readonly FeatureSummary[] };
 
@@ -139,7 +144,7 @@ export default function ChartScreen() {
   const density = useDensity();
   const reduced = useReducedMotion();
   const palette = PALETTES[settings.palette];
-  const params = useLocalSearchParams<{ route?: string; at?: string; insertAt?: string; pin?: string; pinKind?: string }>();
+  const params = useLocalSearchParams<{ route?: string; at?: string; insertAt?: string; pin?: string; pinKind?: string; pinRef?: string }>();
   const { pack, problem } = useActivePack();
   const manifest = pack?.row.manifest ?? null;
   const [tap, setTap] = useState<ChartTap | null>(null);
@@ -158,6 +163,10 @@ export default function ChartScreen() {
   const [rings, setRings] = useState<Rings>('off');
   const [courseMode, setCourseMode] = useState(false);
   const [recentered, setRecentered] = useState<string | null>(null);
+  // Follow mode: set by Recenter on a current fix, cleared by the user's own pan.
+  const [following, setFollowing] = useState(false);
+  /** Until the Recenter fly-to has landed, a new fix must not cut it short. */
+  const followHold = useRef(0);
   // One sheet at a time: opening one while another is open changes nothing (never a sheet over a sheet).
   const [sheetOpen, setSheetOpen] = useState<ChartSheet | null>(null);
   const legendOpen = sheetOpen === 'legend';
@@ -256,6 +265,15 @@ export default function ChartScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [courseBearing, fix]);
 
+  useEffect(() => {
+    // Course-up already keeps own ship centred; north-up follows here. Never a stale fix (R22).
+    if (courseBearing !== null || Date.now() < followHold.current) return;
+    const at = followTarget(following, fix, Date.now());
+    if (at !== null) camera.current?.easeTo({ center: [at.lon, at.lat], duration: motionMs(500, reduced) });
+    // Only a new fix or turning follow on moves the camera.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fix, following]);
+
   const ringCenter = rings === 'ownship' ? fix : typeof rings === 'object' ? rings : null;
   const ringRadii = settings.chart.ringRadiiNm;
   const ringFeatures = useMemo(() => (ringCenter === null ? EMPTY : rangeRings(ringCenter, ringRadii)), [ringCenter, ringRadii]);
@@ -275,6 +293,7 @@ export default function ChartScreen() {
   const overlaySources = NO_SOURCES;
   const depthOverlay = useMemo(() => depthFeatures(overlaySources.depthSamples), [overlaySources]);
   const pinFeatures = useMemo(() => (pin === null ? EMPTY : pointFc([pin.at])), [pin]);
+  const pinHollow = pin !== null && (pin.kind === 'mark' || pin.kind === 'catch') && pin.ref !== undefined;
   const [coordText, setCoordText] = useState('');
   const preview = useMemo(() => coordinatePreview(coordText), [coordText]);
   const previewFeatures = useMemo(() => (tool === 'enter' && preview.ok ? pointFc([preview.value]) : EMPTY), [tool, preview]);
@@ -307,7 +326,12 @@ export default function ChartScreen() {
       if (typeof params.pin === 'string' && params.pin !== '') {
         setPicked([]);
         setTap(null);
-        setPin({ at: { lat, lon }, title: params.pin, kind: typeof kind === 'string' && kind in SEARCH_KIND_LABELS ? (kind as SearchKind) : 'pin' });
+        setPin({
+          at: { lat, lon },
+          title: params.pin,
+          kind: typeof kind === 'string' && kind in SEARCH_KIND_LABELS ? (kind as SearchKind) : 'pin',
+          ...(typeof params.pinRef === 'string' && params.pinRef !== '' ? { ref: params.pinRef } : {}),
+        });
       }
     }
     // Only a new target moves the camera.
@@ -345,18 +369,28 @@ export default function ChartScreen() {
     applyDraft(edit(draft, relocatePoint(draft.present, id, at)));
   }
 
+  /** Save a hand-placed mark and open it, where it can be renamed or deleted. */
+  function saveMarkAt(p: LatLon, name?: string) {
+    const id = lib.marks.add({ name: name ?? `Mark ${lib.marks.list().length + 1}`, kind: 'spot', source: 'chart', position: p });
+    touch();
+    setPin(null);
+    router.push({ pathname: '/mark/[id]', params: { id } });
+  }
+
+  /** The chart-centre path has no card to read first, so it asks before saving. */
   function addMarkAt(p: LatLon) {
     Alert.alert('Add a mark here?', `${formatLatLon(p)}\nPlaced by hand on the sheet — no measured accuracy.`, [
       { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Add mark',
-        onPress: () => {
-          const id = lib.marks.add({ name: `Mark ${lib.marks.list().length + 1}`, kind: 'spot', source: 'chart', position: p });
-          touch();
-          router.push({ pathname: '/mark/[id]', params: { id } });
-        },
-      },
+      { text: 'Add mark', onPress: () => saveMarkAt(p) },
     ]);
+  }
+
+  /** Open the saved item or chart object a pin stands on. */
+  function openPin(p: Pin) {
+    const target = pinTarget(p.kind, p.ref);
+    if (target === null) return;
+    setPin(null);
+    router.push(target);
   }
 
   /** The tap equivalent of a long-press: a mark at the camera centre last reported by the map. */
@@ -460,6 +494,9 @@ export default function ChartScreen() {
   const shortBar = startsCollapsed(ctx.state) && !barMore;
   const barMax = barMaxHeight(height, fontScale, panCollapsed && collapsesOnPan(ctx.state, tool) ? COLLAPSED_BAR : null);
 
+  // The search box shows in PLANNING only, where it replaces the column's Search tool (one way in, not two).
+  const searchBox = density.chartTools === 5;
+
   const sheet = (
     <Map
       style={styles.flex}
@@ -468,6 +505,8 @@ export default function ChartScreen() {
       logo={false}
       compass
       scaleBar
+      // Android draws the scale bar top-left only; it moves below the search box instead of under it.
+      scaleBarPosition={{ top: searchBox ? SEARCH_BOX_CLEARANCE : SPACE.s8, left: SPACE.s8 }}
       touchRotate={false}
       touchPitch={false}
       onRegionDidChange={(e: { nativeEvent: ViewStateChangeEvent }) => {
@@ -478,6 +517,9 @@ export default function ChartScreen() {
         if (e.nativeEvent.userInteraction) {
           setPanCollapsed(true);
           setBarMore(false);
+          // A pinch zoom leaves own ship near the centre and keeps follow on; a pan stops it.
+          const c = e.nativeEvent.center;
+          setFollowing((f) => f && followSurvives({ lon: c[0], lat: c[1] }, fix, e.nativeEvent.zoom));
         }
       }}
       onPress={(e) => {
@@ -505,6 +547,7 @@ export default function ChartScreen() {
       <Camera ref={camera} initialViewState={initialView} />
       {pack !== null && !hidden.includes('coverage') ? (
         <GeoJSONSource id="pack-coverage" data={pack.coverage}>
+          <Layer type="line" id="pack-coverage-halo" filter={['==', ['get', 'role'], 'region']} paint={{ 'line-color': palette.panel, 'line-width': haloWidth(2) }} />
           <Layer
             type="line"
             id="pack-coverage-line"
@@ -516,6 +559,9 @@ export default function ChartScreen() {
       {/* No line-dasharray: on this MapLibre Android build any dash pattern made the whole
           layer disappear (verified on the emulator). Lines differ by width, casing and color instead. */}
       <GeoJSONSource id="lines" data={features.lines}>
+        {/* Halos first, so every line reads on imagery and on a chart pack, not only on the sheet. */}
+        <Layer type="line" id="track-halo" filter={['==', ['get', 'kind'], 'track']} paint={{ 'line-color': palette.panel, 'line-width': haloWidth(1.5) }} />
+        <Layer type="line" id="route-halo" filter={['==', ['get', 'kind'], 'route']} paint={{ 'line-color': palette.panel, 'line-width': haloWidth(3) }} />
         <Layer
           type="line"
           id="track"
@@ -523,8 +569,8 @@ export default function ChartScreen() {
           paint={{ 'line-color': palette.secondary, 'line-width': 1.5 }}
         />
         <Layer type="line" id="route" filter={['==', ['get', 'kind'], 'route']} paint={{ 'line-color': palette.accent, 'line-width': 3 }} />
-        {/* The draft differs from a saved route by a 5-wide panel casing beneath its 3-wide line. */}
-        <Layer type="line" id="draft-casing" filter={['==', ['get', 'kind'], 'draft']} paint={{ 'line-color': palette.panel, 'line-width': 5 }} />
+        {/* The draft differs from a saved route by the widest casing beneath its 3-wide line. */}
+        <Layer type="line" id="draft-casing" filter={['==', ['get', 'kind'], 'draft']} paint={{ 'line-color': palette.panel, 'line-width': DRAFT_CASING }} />
         <Layer
           type="line"
           id="draft"
@@ -534,9 +580,11 @@ export default function ChartScreen() {
       </GeoJSONSource>
       {/* Range rings: geometry only, one width and color, legend in the notice. */}
       <GeoJSONSource id="rings" data={ringFeatures}>
+        <Layer type="line" id="range-rings-halo" paint={{ 'line-color': palette.panel, 'line-width': haloWidth(1.5) }} />
         <Layer type="line" id="range-rings" paint={{ 'line-color': palette.secondary, 'line-width': 1.5 }} />
       </GeoJSONSource>
       <GeoJSONSource id="measure" data={measureFeatures}>
+        <Layer type="line" id="measure-halo" filter={['==', ['geometry-type'], 'LineString']} paint={{ 'line-color': palette.panel, 'line-width': haloWidth(2) }} />
         <Layer type="line" id="measure-line" filter={['==', ['geometry-type'], 'LineString']} paint={{ 'line-color': palette.text, 'line-width': 2 }} />
         <Layer
           type="circle"
@@ -560,15 +608,40 @@ export default function ChartScreen() {
           ? {
               onPress: (e) => {
                 const hit = e.nativeEvent.features;
-                setPicked(uniquePicks(hit.map((f) => f.properties as PointProps)));
+                const picks = uniquePicks(hit.map((f) => f.properties as PointProps));
                 // The chart objects under the same point join the one list (F-MAP-04).
                 const g = hit[0]?.geometry;
-                setTap(pack !== null && g?.type === 'Point' ? chartTap(pack, { lon: g.coordinates[0]!, lat: g.coordinates[1]! }, zoom.current) : null);
+                const at = g?.type === 'Point' ? { lon: g.coordinates[0]!, lat: g.coordinates[1]! } : null;
+                const under = pack !== null && at !== null ? chartTap(pack, at, zoom.current) : null;
+                // One mark or catch with nothing under it gets the place card; an overlap stays a list.
+                const own = at === null ? null : soleOwnPick(picks, under?.hits.length ?? 0);
+                if (own !== null && at !== null) {
+                  setPicked([]);
+                  setTap(null);
+                  setPin({ at, title: own.name, kind: own.kind, ref: own.ref });
+                } else {
+                  setPin(null);
+                  setPicked(picks);
+                  setTap(under);
+                }
               },
             }
           : {})}
       >
         {/* Symbols by shape, not colour alone (03 §6): a no-go is a filled dot inside a ring, a catch a small dot inside a ring. */}
+        {/* Panel under-rings keep the two ring symbols readable on imagery (03 §6). */}
+        <Layer
+          type="circle"
+          id="nogo-halo"
+          filter={['==', ['get', 'style'], 'nogo']}
+          paint={{ 'circle-radius': 11, 'circle-opacity': 0, 'circle-stroke-color': palette.panel, 'circle-stroke-width': haloWidth(2) }}
+        />
+        <Layer
+          type="circle"
+          id="catch-halo"
+          filter={['==', ['get', 'style'], 'catch']}
+          paint={{ 'circle-radius': 8, 'circle-opacity': 0, 'circle-stroke-color': palette.panel, 'circle-stroke-width': haloWidth(2) }}
+        />
         <Layer
           type="circle"
           id="nogo-ring"
@@ -650,16 +723,24 @@ export default function ChartScreen() {
             </ViewAnnotation>
           ))
         : null}
-      {/* The pin: a thick warning ring around a text-colour dot, unlike every other symbol. */}
+      {/* The pin: a thick warning ring around a text-colour dot, unlike every other symbol. On a
+          saved item it is the ring alone, hollow, so the item's own symbol still shows inside it. */}
       <GeoJSONSource id="pin" data={pinFeatures}>
         <Layer
           type="circle"
           id="pin-ring"
-          paint={{ 'circle-radius': 12, 'circle-color': palette.panel, 'circle-stroke-color': palette.warning, 'circle-stroke-width': 4 }}
+          paint={{
+            'circle-radius': 12,
+            'circle-color': palette.panel,
+            'circle-opacity': pinHollow ? 0 : 1,
+            'circle-stroke-color': palette.warning,
+            'circle-stroke-width': 4,
+          }}
         />
-        <Layer type="circle" id="pin-dot" paint={{ 'circle-radius': 4, 'circle-color': palette.text }} />
+        <Layer type="circle" id="pin-dot" paint={{ 'circle-radius': 4, 'circle-color': palette.text, 'circle-opacity': pinHollow ? 0 : 1 }} />
       </GeoJSONSource>
       <GeoJSONSource id="accuracy" data={accuracy}>
+        <Layer type="line" id="ownship-accuracy-halo" paint={{ 'line-color': palette.panel, 'line-width': haloWidth(1.5) }} />
         <Layer type="line" id="ownship-accuracy" paint={{ 'line-color': palette.text, 'line-width': 1.5 }} />
       </GeoJSONSource>
       <GeoJSONSource id="ownship" data={ownShip}>
@@ -713,13 +794,18 @@ export default function ChartScreen() {
     },
     recenter: {
       id: 'recenter',
-      label: recenter === null ? 'Recenter (nothing to center on)' : recenter.label,
-      icon: 'locate',
+      label: recenter === null ? 'Recenter (nothing to center on)' : following ? 'Following own ship. Pan the chart to stop' : recenter.label,
+      icon: 'locate-outline',
+      selectedIcon: 'locate',
+      selected: following,
       disabled: recenter === null,
       onPress: () => {
         if (recenter === null) return;
         moveCameraTo(recenter.at, recenter.animate);
         setRecentered(recenter.label.replace('Recenter on ', ''));
+        // Only a current own-ship fix is followed; a stale fix or another target is a one-off move.
+        setFollowing(shipForm === 'current');
+        followHold.current = Date.now() + motionMs(1000, reduced);
       },
     },
     tools: {
@@ -738,7 +824,7 @@ export default function ChartScreen() {
       onPress: openSearch,
     },
   };
-  const column = <ToolColumn items={toolColumn(density.chartTools).map((id) => columnItems[id])} palette={palette} />;
+  const column = <ToolColumn items={toolColumn(density.chartTools, searchBox).map((id) => columnItems[id])} palette={palette} />;
 
   // ---- legend: what is on the map now, then the same things as a list ----
   const legend = legendItems({
@@ -749,6 +835,7 @@ export default function ChartScreen() {
     rings: ringCenter !== null,
     measure: tool === 'measure' && measured.length > 0,
     preview: previewFeatures.features.length > 0,
+    pin: pin !== null,
   });
   const mapEntries = (): readonly MapEntry[] => [
     ...(fix !== null && shipForm !== 'none'
@@ -810,7 +897,7 @@ export default function ChartScreen() {
   const mapArea = (
     <View style={styles.flex}>
       {sheet}
-      {density.chartTools === 2 ? null : <SearchPill onPress={openSearch} palette={palette} />}
+      {searchBox ? <SearchPill onPress={openSearch} palette={palette} /> : null}
       {column}
       <LegendTool open={legendOpen} onPress={() => setSheetOpen((s) => openSheet(s, 'legend'))} palette={palette} />
     </View>
@@ -822,7 +909,7 @@ export default function ChartScreen() {
       {courseBearing !== null
         ? `Course-up ${formatBearing(courseBearing)} (course reported by the latest fix)`
         : `North-up${course.ok ? '' : ` · course-up unavailable: ${course.reason}`}`}
-      {recentered !== null ? ` · centered on ${recentered}` : ''}
+      {following ? ' · following own ship (pan to stop)' : recentered !== null ? ` · centered on ${recentered}` : ''}
     </Text>
   );
   const markSpotButton = (primary: boolean) => (
@@ -952,7 +1039,8 @@ export default function ChartScreen() {
           pin={pin}
           fix={fix}
           unit={settings.units.distance}
-          addMark={() => addMarkAt(pin.at)}
+          open={pinTarget(pin.kind, pin.ref) === null ? null : () => openPin(pin)}
+          addMark={pin.kind === 'mark' && pin.ref !== undefined ? null : () => saveMarkAt(pin.at, pin.kind === 'place' ? pin.title : undefined)}
           startRoute={() => startRouteAt(pin.at)}
           measureFrom={() => {
             setMeasured([pin.at]);
@@ -1004,6 +1092,9 @@ export default function ChartScreen() {
           {contextTools('YOUR POSITION')}
           {!hasData && draft === null ? (
             <Text style={[styles.line, { color: palette.text }]}>Nothing to plot yet. Turn on position, or add marks and routes from the Library.</Text>
+          ) : null}
+          {firstRunMapHint({ hasData: hasData || draft !== null, pack: pack !== null, base: baseLayer }) ? (
+            <AppButton label="Choose a map type" icon="layers-outline" onPress={() => setTool('layers')} palette={palette} />
           ) : null}
           <PositionLine palette={palette} now={now} />
           {state.kind === 'on' ? markSpotButton(true) : <AppButton label="Turn on position" icon="navigate" onPress={() => void enable()} palette={palette} tone="primary" />}
@@ -1193,18 +1284,20 @@ function LayersPanel({
   return (
     <>
       <Text style={[styles.eyebrow, { color: palette.secondary }]}>MAP TYPE</Text>
-      {BASE_LAYER_IDS.map((id) => (
-        <View key={id}>
-          <OptionButton label={BASE_LAYERS[id].label} selected={base === id} onPress={() => setBase(id)} palette={palette} />
-          <Text style={[styles.small, { color: palette.secondary }]}>{BASE_LAYERS[id].detail}</Text>
+      {pairs(BASE_LAYER_IDS).map((row) => (
+        <View key={row.join('-')} style={styles.tools}>
+          {row.map((id) => (
+            <View key={id} style={styles.flex}>
+              <OptionButton label={BASE_LAYERS[id].label} selected={base === id} onPress={() => setBase(id)} palette={palette} />
+            </View>
+          ))}
         </View>
       ))}
+      <Text style={[styles.small, { color: palette.secondary }]}>{BASE_LAYERS[base].detail}</Text>
       {base !== 'sheet' ? (
-        <>
-          <Text style={[styles.small, { color: palette.warning }]}>{baseAttribution(base)} · not for navigation. Areas you have viewed stay in the map cache.</Text>
-          <AppButton label="Save this area for offline" icon="download-outline" onPress={saveArea} palette={palette} />
-        </>
+        <Text style={[styles.small, { color: palette.warning }]}>{baseAttribution(base)} · not for navigation. Areas you have viewed stay in the map cache.</Text>
       ) : null}
+      <AppButton label={base === 'sheet' ? 'Offline areas' : 'Save this area for offline'} icon="download-outline" onPress={saveArea} palette={palette} />
       <Text style={[styles.eyebrow, { color: palette.secondary }]}>BOAT DATA</Text>
       {overlays.map((o) => (
         <Text key={o.id} style={[styles.line, { color: palette.secondary }]}>
@@ -1238,14 +1331,16 @@ function LayersPanel({
 }
 
 /**
- * The place card for a dropped pin or a search result: where it is, how far from own ship, and
- * what to do there. The motor actions are listed but stay off until every gate in
- * src/motor/mapActions.ts has passed; the card says which gates are still closed.
+ * The place card for a dropped pin, a search result or one tapped mark or catch: where it is, how
+ * far from own ship, and what to do there. Close sits at the top so it stays in reach when the bar
+ * scrolls. Motor actions are one DisabledRow with its reason (canon R9), never a button, until
+ * every gate in src/motor/mapActions.ts has passed; nothing here can send.
  */
 function PlaceCard({
   pin,
   fix,
   unit,
+  open,
   addMark,
   startRoute,
   measureFrom,
@@ -1256,7 +1351,10 @@ function PlaceCard({
   pin: Pin;
   fix: Fix | null;
   unit: DistanceUnit;
-  addMark: () => void;
+  /** null when the pin does not stand on a saved item or chart object */
+  open: (() => void) | null;
+  /** null when the pin is already a saved mark */
+  addMark: (() => void) | null;
   startRoute: () => void;
   measureFrom: () => void;
   ringsHere: () => void;
@@ -1264,44 +1362,40 @@ function PlaceCard({
   palette: Palette;
 }) {
   const rel = fix === null ? null : { ...inverse(fix, pin.at), ageMs: Date.now() - Date.parse(fix.observedAt) };
-  const blocked = MAP_MOTOR_ACTIONS.map((a) => ({ a, v: mapMotorAvailability(a) }));
-  const reasons = [...new Set(blocked.flatMap(({ v }) => (v.available ? [] : v.reasons)))];
+  const kind = pin.kind === 'pin' ? 'Dropped pin' : SEARCH_KIND_LABELS[pin.kind];
+  const motorReason = mapMotorBlockedReason();
+  const actions: readonly { label: string; icon: IconName; onPress: () => void; primary?: boolean }[] = [
+    ...(open === null ? [] : [{ label: `Open ${kind.toLowerCase()}`, icon: 'open-outline' as const, onPress: open, primary: true }]),
+    ...(addMark === null ? [] : [{ label: 'Add mark here', icon: 'pin' as const, onPress: addMark, primary: open === null }]),
+    { label: 'Start route here', icon: 'git-commit-outline', onPress: startRoute },
+    { label: 'Measure from here', icon: 'resize-outline', onPress: measureFrom },
+    { label: 'Range rings here', icon: 'radio-button-off-outline', onPress: ringsHere },
+  ];
   return (
     <>
-      <Text style={[styles.eyebrow, { color: palette.secondary }]}>{pin.kind === 'pin' ? 'DROPPED PIN' : SEARCH_KIND_LABELS[pin.kind].toUpperCase()}</Text>
-      <Text style={[styles.line, { color: palette.text }]}>{pin.title}</Text>
+      <View style={styles.tools}>
+        <View style={styles.flex}>
+          <Text style={[styles.eyebrow, { color: palette.secondary }]}>{kind.toUpperCase()}</Text>
+          <Text style={[styles.line, { color: palette.text }]}>{pin.title}</Text>
+        </View>
+        <ToolButton label="Close place card" icon="close" onPress={close} palette={palette} />
+      </View>
       <Text style={[styles.small, { color: palette.secondary, fontFamily: FONT.mono }]}>
         {formatLatLon(pin.at)}
         {rel !== null ? ` · ${formatDistance(rel.distanceM, unit)} ${formatBearing(rel.bearingDeg)} from own ship (fix ${formatAge(rel.ageMs)} old)` : ''}
       </Text>
-      <View style={styles.tools}>
-        <View style={styles.flex}>
-          <AppButton label="Add mark here" icon="pin" onPress={addMark} palette={palette} tone="primary" />
+      {pairs(actions).map((row) => (
+        <View key={row[0]!.label} style={styles.tools}>
+          {row.map((a) => (
+            <View key={a.label} style={styles.flex}>
+              <AppButton label={a.label} icon={a.icon} onPress={a.onPress} palette={palette} {...(a.primary === true ? { tone: 'primary' as const } : {})} />
+            </View>
+          ))}
         </View>
-        <View style={styles.flex}>
-          <AppButton label="Start route here" icon="git-commit-outline" onPress={startRoute} palette={palette} />
-        </View>
-      </View>
-      <View style={styles.tools}>
-        <View style={styles.flex}>
-          <AppButton label="Measure from here" icon="resize-outline" onPress={measureFrom} palette={palette} />
-        </View>
-        <View style={styles.flex}>
-          <AppButton label="Range rings here" icon="radio-button-off-outline" onPress={ringsHere} palette={palette} />
-        </View>
-      </View>
-      <Text style={[styles.eyebrow, { color: palette.secondary }]}>MOTOR · NOT AVAILABLE</Text>
-      {blocked
-        .filter(({ a }) => a !== 'follow-route')
-        .map(({ a, v }) => (
-          <AppButton key={a} label={MAP_MOTOR_LABELS[a]} icon="navigate-circle-outline" onPress={() => undefined} disabled={!v.available} palette={palette} />
-        ))}
-      {reasons.map((r) => (
-        <Text key={r} style={[styles.small, { color: palette.secondary }]}>
-          {r}
-        </Text>
       ))}
-      <AppButton label="Close" onPress={close} palette={palette} />
+      {motorReason !== null ? (
+        <DisabledRow action={`${MAP_MOTOR_LABELS.goto} · ${MAP_MOTOR_LABELS.spotlock}`} reason={motorReason} icon="navigate-circle-outline" palette={palette} />
+      ) : null}
     </>
   );
 }

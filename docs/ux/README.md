@@ -25,6 +25,7 @@ recorded as passed.
 | 9 | `08-DECISIONS.md` | Eighteen owner decisions with options, costs and labelled recommendations; what no document can decide |
 | 10 | `09-GATE.md` | The self-gate: commands, their real output, the hard-question map, known gaps |
 | 11 | `README.md` | This file |
+| — | `12-MAP-DESIGN-REVIEW-2026-12-09.md` | Later addition: a ranked design review of the map built after this set, what was fixed and what is still open |
 
 Read 1 first. After that, 2 and 9 give the fastest picture of where the app stands and what is waiting
 on the owner.

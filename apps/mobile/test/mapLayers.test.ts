@@ -7,12 +7,13 @@ import type { Catch, Mark, RouteRevision } from '../src/db/library';
 import { BASE_LAYER_IDS, BASE_LAYERS, NOAA_CHART, USGS_IMAGERY, baseAttribution, parseBaseLayer, withBaseLayer } from '../src/map/baseLayers';
 import { MAX_LOCAL_RESULTS, parsePlaces, placeSearchUrl, searchLocal, searchPlaces } from '../src/map/mapSearch';
 import * as mapActions from '../src/motor/mapActions';
-import { MAP_MOTOR_ACTIONS, MAP_MOTOR_GATES, mapMotorAvailability } from '../src/motor/mapActions';
+import { MAP_MOTOR_ACTIONS, MAP_MOTOR_GATES, mapMotorAvailability, mapMotorBlockedReason } from '../src/motor/mapActions';
 import { parseSettings } from '../src/settings';
 import { PALETTES } from '../src/theme/palette';
 
 const chart = readFileSync(join(__dirname, '../app/(tabs)/chart.tsx'), 'utf8');
 const search = readFileSync(join(__dirname, '../app/chart/search.tsx'), 'utf8');
+const blocks = readFileSync(join(__dirname, '../src/ui/Blocks.tsx'), 'utf8');
 const sheet = sheetStyle(PALETTES.day);
 
 describe('base layers (Google-like map types)', () => {
@@ -143,8 +144,9 @@ describe('map search', () => {
   });
 
   it('the search screen sends a chosen result to the chart as a pin', () => {
-    expect(search).toContain("router.dismissTo({ pathname: '/(tabs)/chart', params: { at: `${r.at.lon},${r.at.lat}`, pin: r.title, pinKind: r.kind } })");
-    expect(chart).toContain("setPin({ at: { lat, lon }, title: params.pin");
+    expect(search).toContain("router.dismissTo({ pathname: '/(tabs)/chart', params: { at: `${r.at.lon},${r.at.lat}`, pin: r.title, pinKind: r.kind, pinRef: r.ref ?? '' } })");
+    expect(chart).toContain('title: params.pin,');
+    expect(chart).toContain("...(typeof params.pinRef === 'string' && params.pinRef !== '' ? { ref: params.pinRef } : {}),");
   });
 });
 
@@ -166,15 +168,34 @@ describe('motor actions on the map stay off until every gate passes', () => {
     expect(mapMotorAvailability('follow-route', [])).toMatchObject({ available: false, stage: 'WP-08' });
   });
 
-  it('the module is data plus one pure check: no imports, no sender', () => {
+  it('the module is data plus two pure checks: no imports, no sender', () => {
     const src = readFileSync(join(__dirname, '../src/motor/mapActions.ts'), 'utf8');
     expect(src).not.toMatch(/\bimport\b|\brequire\(/);
-    expect(Object.entries(mapActions).filter(([, v]) => typeof v === 'function').map(([k]) => k)).toEqual(['mapMotorAvailability']);
+    expect(Object.entries(mapActions).filter(([, v]) => typeof v === 'function').map(([k]) => k)).toEqual(['mapMotorBlockedReason', 'mapMotorAvailability']);
   });
 
-  it('the place card renders the motor buttons disabled by the check and wired to nothing', () => {
-    expect(chart).toContain('disabled={!v.available}');
-    expect(chart).toMatch(/label=\{MAP_MOTOR_LABELS\[a\]\}[^\n]*onPress=\{\(\) => undefined\}/);
+  it('the disabled row names the next closed gate and how many follow; null only when all pass', () => {
+    expect(mapMotorBlockedReason()).toBe(`${MAP_MOTOR_GATES[0]!.reason} 2 more gates after that.`);
+    const open = MAP_MOTOR_GATES.map((g) => ({ ...g, passed: true }));
+    expect(mapMotorBlockedReason(open)).toBeNull();
+    const last = open.map((g, i) => (i === 2 ? { ...g, passed: false } : g));
+    expect(mapMotorBlockedReason(last)).toBe(MAP_MOTOR_GATES[2]!.reason);
+    const two = open.map((g, i) => (i === 0 ? g : { ...g, passed: false }));
+    expect(mapMotorBlockedReason(two)).toBe(`${MAP_MOTOR_GATES[1]!.reason} 1 more gate after that.`);
+    // no recorded gates is not a pass
+    expect(mapMotorBlockedReason([])).toBe('No motor gates are recorded.');
+  });
+
+  it('the place card shows motor actions as one DisabledRow with its reason, never a button (R9)', () => {
+    const card = chart.slice(chart.indexOf('function PlaceCard('), chart.indexOf('function ToolsMenu('));
+    expect(card).toContain('const motorReason = mapMotorBlockedReason();');
+    expect(card).toMatch(/\{motorReason !== null \? \(\n\s+<DisabledRow action=\{`\$\{MAP_MOTOR_LABELS\.goto\} · \$\{MAP_MOTOR_LABELS\.spotlock\}`\} reason=\{motorReason\}/);
+    // a motor label is never the label of something pressable, anywhere on the chart
+    expect(chart.match(/MAP_MOTOR_LABELS/g)).toHaveLength(3);
+    expect(chart).not.toMatch(/label=\{[^}]*MAP_MOTOR_LABELS/);
+    expect(chart).not.toMatch(/mapMotorAvailability|MAP_MOTOR_ACTIONS/);
+    const row = blocks.slice(blocks.indexOf('export function DisabledRow('), blocks.indexOf('export function', blocks.indexOf('export function DisabledRow(') + 1));
+    expect(row).not.toMatch(/Pressable|onPress/);
     expect(chart).not.toMatch(/modules\/plotdeck-motor-diagnostics|handshake/);
   });
 });

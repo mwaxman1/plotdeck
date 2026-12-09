@@ -201,6 +201,38 @@ export function recenterPlan(
   return other === null ? null : { at: other.at, label: `Recenter on ${other.label.toLowerCase()}`, animate: true };
 }
 
+/**
+ * Follow mode: after Recenter on own ship the camera keeps own ship centred on each new fix until
+ * the user pans. It only ever follows a current fix (rule R22): a stale or expired fix returns
+ * null, so the camera stays where it is and resumes when a current fix arrives.
+ */
+export function followTarget(following: boolean, fix: Fix | null, now: number): LatLon | null {
+  if (!following || fix === null) return null;
+  return ownShipForm(fix, now).form === 'current' ? { lat: fix.lat, lon: fix.lon } : null;
+}
+
+/** How far (screen px) own ship may sit from the chart centre after a gesture before follow stops. */
+export const FOLLOW_SLOP_PX = 48;
+
+/**
+ * A gesture that leaves own ship near the centre (a pinch zoom) keeps follow on; a pan that
+ * carries it away stops it. MapLibre zoom levels are on 512 px tiles.
+ */
+export function followSurvives(center: LatLon, fix: Fix | null, zoom: number): boolean {
+  if (fix === null) return false;
+  const metresPerPx = (78271.517 * Math.cos((fix.lat * Math.PI) / 180)) / 2 ** zoom;
+  return inverse(center, fix).distanceM <= FOLLOW_SLOP_PX * metresPerPx;
+}
+
+/**
+ * Every line of the user's own data sits on a `panel` halo this much wider than the line, so it
+ * reads on imagery and on a chart pack as well as on the plotting sheet. The route draft keeps
+ * the widest casing, which is how it differs in shape from a saved route (docs/ux 03 §6).
+ */
+export const LINE_HALO = 2;
+export const DRAFT_CASING = 7;
+export const haloWidth = (lineWidth: number): number => lineWidth + LINE_HALO;
+
 const ACCURACY_RING_POINTS = 72;
 
 /**
