@@ -6,7 +6,7 @@ export async function shareDiagnosticFile(name: string, text: string): Promise<v
   const out = new File(Paths.cache, name);
   if (out.exists) out.delete();
   out.create();
-  out.write(text);
+  out.writeSync(text);
   if (!(await Sharing.isAvailableAsync())) throw new Error(`sharing is not available; the file stays at ${out.uri}`);
   await Sharing.shareAsync(out.uri, { mimeType: 'text/plain', dialogTitle: 'Share PlotDeck diagnostics' });
 }

@@ -15,7 +15,7 @@ const tabIcon = (tab: keyof typeof TAB_ICONS) => ({ focused, color, size }: { fo
   <Ionicons
     name={focused ? TAB_ICONS[tab].focused : TAB_ICONS[tab].inactive}
     size={size}
-    color={color}
+    color={color as string}
   />
 );
 

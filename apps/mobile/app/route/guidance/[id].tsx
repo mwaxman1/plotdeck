@@ -1,5 +1,5 @@
 import { Camera, GeoJSONSource, Layer, Map, type InitialViewState } from '@maplibre/maplibre-react-native';
-import { Stack, useLocalSearchParams, useNavigation } from 'expo-router';
+import { Stack, useLocalSearchParams, usePreventRemove } from 'expo-router';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, StyleSheet, Text, View } from 'react-native';
 import { useActivePack } from '../../../src/chart/useActivePack';
@@ -41,20 +41,16 @@ export default function GuidanceScreen() {
   const [problem, setProblem] = useState<string | null>(null);
   const lastProcessed = useRef<string | null>(null);
   const { pack } = useActivePack();
-  const navigation = useNavigation();
   const running = session !== null && session.phase !== 'completed';
 
   // Back while running asks `End advisory session?`; leaving ends it.
-  useEffect(() => {
-    if (!running) return;
-    return navigation.addListener('beforeRemove', (e) => {
-      e.preventDefault();
-      Alert.alert('End advisory session?', 'Leaving this screen ends the session and discards its events. Nothing resumes after a restart.', [
-        { text: 'Keep advice', style: 'cancel' },
-        { text: 'End session', style: 'destructive', onPress: () => navigation.dispatch(e.data.action) },
-      ]);
-    });
-  }, [navigation, running]);
+  const [leaving, setLeaving] = useState(false);
+  usePreventRemove(running && !leaving, ({ repeat }) => {
+    Alert.alert('End advisory session?', 'Leaving this screen ends the session and discards its events. Nothing resumes after a restart.', [
+      { text: 'Keep advice', style: 'cancel' },
+      { text: 'End session', style: 'destructive', onPress: () => { setLeaving(true); repeat(); } },
+    ]);
+  });
 
   const position: PositionFix | null = fix === null || fix.accuracyM === null
     ? null

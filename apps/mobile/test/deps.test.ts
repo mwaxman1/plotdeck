@@ -15,13 +15,13 @@ describe('mobile dependency allowlist', () => {
     const deps = Object.keys(appPkg.dependencies ?? {}) as string[];
     const hits = deps.filter((dep) => FORBIDDEN.test(dep) && !['expo-speech-recognition', 'expo-speech'].includes(dep));
     expect(hits).toEqual([]);
-    expect(appPkg.dependencies['expo-speech-recognition']).toBe('57.1.0');
-    expect(appPkg.dependencies['expo-speech']).toBe('57.0.3');
+    expect(appPkg.dependencies['expo-speech-recognition']).toBe('58.2.0');
+    expect(appPkg.dependencies['expo-speech']).toBe('58.0.4');
   });
 
   it('allows exactly one pinned photo picker and no media-library access (slice 9)', () => {
     const deps = Object.keys(appPkg.dependencies ?? {}) as string[];
-    expect(appPkg.dependencies['expo-image-picker']).toBe('57.0.20');
+    expect(appPkg.dependencies['expo-image-picker']).toBe('58.0.10');
     expect(deps.filter((d) => /image|media|photo|camera|picker/i.test(d))).toEqual(['expo-image-picker']);
   });
 

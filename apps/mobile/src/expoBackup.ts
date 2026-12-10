@@ -16,7 +16,7 @@ const expoBackupIo: BackupIo = {
     const f = fileAt(path);
     if (f.exists) f.delete();
     f.create();
-    f.write(bytes);
+    f.writeSync(bytes);
   },
   removeFile: (path) => {
     for (const suffix of ['', '-wal', '-shm', '-journal']) {
@@ -45,7 +45,7 @@ export function writeBackup(live: SqlDb): ExportedBackup & { readonly uri: strin
   let result: ReturnType<typeof exportBackup>;
   try {
     result = exportBackup(live, expoMediaFiles, expoBackupIo, pathOf(new File(Paths.cache, 'backup-snapshot.db')), {
-      write: (b) => handle.writeBytes(b),
+      write: (b) => handle.writeBytesSync(b),
       close: () => {},
     });
   } catch (e) {
@@ -94,7 +94,7 @@ export async function pickAndStage(): Promise<PickedBackup | null> {
         size: handle.size ?? 0,
         read(offset, length) {
           handle.offset = offset;
-          return handle.readBytes(length);
+          return handle.readBytesSync(length);
         },
       },
       expoBackupIo,

@@ -18,7 +18,7 @@ export const expoTarget: PackTarget = {
       const hash = createSha256();
       let size = 0;
       for (;;) {
-        const chunk = handle.readBytes(1 << 20);
+        const chunk = handle.readBytesSync(1 << 20);
         if (chunk.length === 0) break;
         hash.update(chunk);
         size += chunk.length;
@@ -92,7 +92,7 @@ export function archiveFileSource(uri: string): { readonly manifest: ChartManife
       size: handle.size ?? 0,
       read(offset: number, length: number) {
         handle.offset = offset;
-        return handle.readBytes(length);
+        return handle.readBytesSync(length);
       },
     };
     const opened = openArchive(uri, reader, (destUri) => {
@@ -101,7 +101,7 @@ export function archiveFileSource(uri: string): { readonly manifest: ChartManife
       if (out.exists) out.delete();
       out.create();
       const w = out.open();
-      return { write: (b) => w.writeBytes(b), close: () => w.close() };
+      return { write: (b) => w.writeBytesSync(b), close: () => w.close() };
     });
     return { ...opened, close: () => handle.close() };
   } catch (e) {

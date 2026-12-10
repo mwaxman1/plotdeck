@@ -44,8 +44,8 @@ describe('the map strip draws the active leg, never more', () => {
 describe('screen wiring', () => {
   const screen = readFileSync(join(__dirname, '../app/route/guidance/[id].tsx'), 'utf8');
   it('back while running asks first; End asks first', () => {
-    expect(screen).toContain("navigation.addListener('beforeRemove'");
-    expect(screen).toContain('e.preventDefault();');
+    expect(screen).toContain('usePreventRemove(running && !leaving,');
+    expect(screen).toContain('setLeaving(true); repeat();');
     expect(screen.match(/'End advisory session\?'/g)?.length).toBe(2);
   });
   it('shows ADVISORY ONLY above the distance, and STALE on paused figures', () => {

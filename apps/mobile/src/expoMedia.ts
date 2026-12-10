@@ -11,7 +11,7 @@ const dir = () => {
 export const mediaUri = (name: string): string => new File(dir(), name).uri;
 
 export const expoMediaFiles: MediaFiles = {
-  write: (name, bytes) => new File(dir(), name).write(bytes),
+  write: (name, bytes) => new File(dir(), name).writeSync(bytes),
   read: (name) => new File(dir(), name).bytesSync(),
   remove(name) {
     const f = new File(dir(), name);
