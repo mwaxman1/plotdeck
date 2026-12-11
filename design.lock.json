@@ -1,0 +1,10 @@
+{
+  "source": "mwaxman1/design",
+  "commit": "62d337602d3d2d588c3373cae3573ac97c68f4ce",
+  "files": {
+    "apps/mobile/src/theme/design/plotdeck.ts": {
+      "from": "dist/brands/plotdeck.ts",
+      "sha256": "4bd5ce4c77d932bae103262ee2c32e6a81af46d314017494affca6db7a9939ca"
+    }
+  }
+}

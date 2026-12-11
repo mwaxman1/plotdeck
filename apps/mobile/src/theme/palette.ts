@@ -1,3 +1,5 @@
+import * as brand from './design/plotdeck';
+
 /** Two named palettes with contrast-checked colors (see test/theme.test.ts for measured WCAG ratios). */
 export type PaletteName = 'day' | 'night';
 
@@ -17,33 +19,10 @@ export interface Palette {
   readonly bannerText: string;
 }
 
+/** Values come from the design system's PlotDeck brand theme (mwaxman1/design tokens/brands/plotdeck), pinned in design.lock.json. */
 export const PALETTES = {
-  day: {
-    name: 'day',
-    canvas: '#F1F3F2',
-    panel: '#FBFCFB',
-    text: '#14181B',
-    secondary: '#454C52',
-    accent: '#0A5CA8',
-    accentText: '#FFFFFF',
-    warning: '#8A5600',
-    error: '#B3261E',
-    bannerBg: '#8A5600',
-    bannerText: '#FFFFFF',
-  },
-  night: {
-    name: 'night',
-    canvas: '#0F1315',
-    panel: '#171D20',
-    text: '#E9ECEF',
-    secondary: '#A9B2B9',
-    accent: '#6CB6FF',
-    accentText: '#0F1315',
-    warning: '#E8A83E',
-    error: '#FF7A6B',
-    bannerBg: '#E8A83E',
-    bannerText: '#0F1315',
-  },
+  day: { name: 'day', ...brand.day },
+  night: { name: 'night', ...brand.night },
 } as const satisfies Record<PaletteName, Palette>;
 
 /** Spacing tokens: 4/8/12/16/20/24/32/40/48/64 */
@@ -109,7 +88,7 @@ export const SCRIM = 'rgba(0, 0, 0, 0.42)';
  * Recorded-sonar intensity ramp `sonar.0–3`: four relative-intensity buckets, darkest to
  * brightest. It encodes intensity only and no depth; its legend line says so.
  */
-export const SONAR_RAMP = ['#152535', '#38769C', '#7AB9C4', '#F0D778'] as const;
+export const SONAR_RAMP = brand.sonar;
 
 /** Radii (docs/ux 00-CANON §3): chip 4 · control 12 · panel 18 · sheet 24. */
 export const RADIUS = { chip: 4, control: 12, panel: 18, sheet: 24 } as const;

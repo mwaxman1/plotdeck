@@ -44,7 +44,7 @@ Exactly five tabs, in this order: **Chart, Trips, Library, Crew, Boat** (`app/(t
 
 ## 3. Design tokens
 
-**Existing, fixed** (`src/theme/palette.ts:20-46`). Not re-coloured by this set.
+**Existing, fixed.** Since 2026-12-11 the values live in the design system's PlotDeck brand theme (`mwaxman1/design` `tokens/brands/plotdeck/`, Figma collection `Brand: PlotDeck (Draft)`); the app reads a pinned copy at `apps/mobile/src/theme/design/plotdeck.ts` through `src/theme/palette.ts`, checked by `node tools/design_sync.mjs`. Change a value in the design repo, never here. Not re-coloured by this set.
 
 | Field | Day | Night |
 |---|---|---|
