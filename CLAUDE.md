@@ -83,3 +83,7 @@ and 05 before building; 03 before any motor work). Status table: `README.md`.
 - In phone landscape the banner and status region leave little height, so the chart puts
   its controls in a side column beside the map (`useWindowDimensions` in `(tabs)/chart.tsx`).
 
+
+## Design system
+
+> Design system: follow the rules in the `design` repo (`mwaxman1/design`). Use its tokens and canonical patterns, and don't invent UI a pattern already covers.
