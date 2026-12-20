@@ -1,6 +1,6 @@
 {
   "source": "mwaxman1/design",
-  "commit": "62d337602d3d2d588c3373cae3573ac97c68f4ce",
+  "commit": "ed940a360f7b512f21a816f92b089cb2a5ad981a",
   "files": {
     "apps/mobile/src/theme/design/plotdeck.ts": {
       "from": "dist/brands/plotdeck.ts",
