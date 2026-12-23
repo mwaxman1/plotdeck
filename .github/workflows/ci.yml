@@ -172,6 +172,7 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
+      - run: node tools/design_sync.mjs
       - run: python3 tools/verify_replay_table.py
       - run: python3 tools/motor_digest.py --self-test
       - run: python3 tools/motor_command.py --self-test

@@ -1,4 +1,6 @@
 import type { ExpoConfig } from 'expo/config';
+// The .ts extension lets Expo's config loader find the file; Metro and tsc accept it too.
+import { night } from './src/theme/design/plotdeck.ts';
 
 const VALID_VARIANTS = ['development', 'preview-sim', 'preview-live'];
 const rawVariant = process.env['APP_ENV'];
@@ -29,7 +31,7 @@ const config: ExpoConfig = {
     package: variant === 'development' ? 'app.plotdeck.mobile.dev' : 'app.plotdeck.mobile',
     adaptiveIcon: {
       foregroundImage: './assets/images/adaptive-icon.png',
-      backgroundColor: '#0F1315',
+      backgroundColor: night.canvas,
     },
   },
   plugins: [
@@ -40,7 +42,7 @@ const config: ExpoConfig = {
         image: './assets/images/splash-icon.png',
         imageWidth: 200,
         resizeMode: 'contain',
-        backgroundColor: '#0F1315',
+        backgroundColor: night.canvas,
       },
     ],
     '@maplibre/maplibre-react-native',
